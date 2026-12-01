@@ -5,6 +5,13 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.8.2](https://github.com/Checkslip/sdk-js/compare/v0.8.1...v0.8.2) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* release 0.8.2 for the NOT_FOUND wording ([30c96cc](https://github.com/Checkslip/sdk-js/commit/30c96ccd6f1b893c8f6d10943ae76fd29b138c3f))
+
 ## [0.8.1](https://github.com/Checkslip/sdk-js/compare/v0.8.0...v0.8.1) (2026-11-20)
 
 
