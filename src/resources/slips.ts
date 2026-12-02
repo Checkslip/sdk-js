@@ -45,10 +45,9 @@ export class Slips extends APIResource {
   readonly exports: SlipExports = new SlipExports(this.http);
 
   /**
-   * Asks the banking system about the transfer on a slip and returns what the
-   * sending bank holds.
+   * Asks about the transfer on a slip and returns what the source holds.
    *
-   * Check `outcome`: `FOUND` means the bank returned the transfer in `slip`.
+   * Check `outcome`: `FOUND` means the source returned the transfer in `slip`.
    * `NOT_FOUND` and `DUPLICATE` are normal results, not errors.
    * Deciding whether to accept the payment is up to you; compare `slip.amount`
    * and `slip.receiver` with your order. One credit is used only for `FOUND`.
