@@ -9150,9 +9150,9 @@
         }
       },
       "PartyKind": {
-        "description": "Where this side's money is held: BANK_ACCOUNT a bank account, WALLET a wallet. For WALLET, bank is null, wallet is set, the names are null, and account and account_masked are the wallet's phone number. We may add new words: when your code meets one it does not know, do not assume bank or wallet is set.",
+        "description": "Where this side's money is held: BANK_ACCOUNT a bank account, WALLET a wallet. For WALLET, bank is null, wallet is set, the names are null, account is the last 4 digits of the wallet's phone number, and account_masked is that number partly masked. We may add new words: when your code meets one it does not know, do not assume bank or wallet is set.",
         "x-checkslip-th": {
-          "description": "เงินของฝั่งนี้อยู่ที่ไหน: BANK_ACCOUNT บัญชีธนาคาร · WALLET วอลเล็ท · ถ้าเป็น WALLET ช่อง bank เป็น null ช่อง wallet มีค่า ชื่อเป็น null และ account กับ account_masked คือเบอร์ของวอลเล็ท · เราเพิ่มคำใหม่ได้ ถ้าโค้ดคุณเจอคำที่ไม่รู้จัก อย่าสมมติว่ามี bank หรือ wallet"
+          "description": "เงินของฝั่งนี้อยู่ที่ไหน: BANK_ACCOUNT บัญชีธนาคาร · WALLET วอลเล็ท · ถ้าเป็น WALLET ช่อง bank เป็น null ช่อง wallet มีค่า ชื่อเป็น null และ account คือ 4 หลักท้ายของเบอร์วอลเล็ท account_masked คือเบอร์แบบปิดบางหลัก · เราเพิ่มคำใหม่ได้ ถ้าโค้ดคุณเจอคำที่ไม่รู้จัก อย่าสมมติว่ามี bank หรือ wallet"
         },
         "type": "string",
         "enum": [
