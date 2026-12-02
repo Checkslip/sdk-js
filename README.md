@@ -52,7 +52,7 @@ if (check.outcome === "FOUND" && "sender" in check.slip) {
 }
 ```
 
-Amounts are in satang (100 satang = 1 baht). Account numbers come back as their last 4 digits, as far as the bank shows them.
+Amounts are in satang (100 satang = 1 baht). Account numbers come back as their last 4 digits, as far as the source shows them.
 
 ### Look up a slip from an image
 
