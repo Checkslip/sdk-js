@@ -24,6 +24,11 @@ UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 SDK_ROOT = Path(os.environ.get('SDK_ROOT', '/home/n2/Desktop/checkslip-sdk'))
 # ตั้งทับได้เพื่อให้ CI ของแต่ละรีโปชี้สำเนาของตัวเอง และเพื่อให้ยิงใบคุมได้โดยไม่แตะไฟล์จริง
 VENDOR = Path(os.environ.get('SPEC_VENDOR', str(SDK_ROOT / 'checkslip-js' / 'spec' / 'openapi.json')))
+# 🔴 ค่าตั้งต้นนี้เป็นพาธบนเครื่องของห้อง qa เท่านั้น · ห้ามพิมพ์มันออกจอ:
+# ห้อง sdk เอาด่านนี้เข้า CI ของ sdk-js แล้วพาธเครื่องผมไปโผล่ใน log ของ GitHub Actions ที่คนนอกเปิดอ่านได้
+# ⇒ ไม่ใช่ความลับ แต่คนอ่านงงว่าพาธนี้คืออะไรและทำไมต้องมี (sdk h-mx6l0jwca61809)
+# ⇒ ถ้าไม่ได้ตั้ง CONTRACTS_DIR ให้บอกว่า "ไม่ได้ตั้ง" ไม่ใช่โชว์ค่าตั้งต้น
+CONTRACTS_FROM_ENV = 'CONTRACTS_DIR' in os.environ
 CONTRACTS = Path(os.environ.get('CONTRACTS_DIR', '/home/n2/Desktop/checkslip/.tmx-worktrees/qa/contracts'))
 
 
@@ -210,7 +215,11 @@ def main() -> int:
     # (ข)+(ค) ยังไม่ deploy = คำเตือน ไม่ใช่สีแดง
     print()
     if not CONTRACTS.is_dir():
-        print(f'(ข) ข้าม: ไม่เจอ {CONTRACTS} (รันจากเครื่องที่ไม่มีรีโปหลัก)')
+        if CONTRACTS_FROM_ENV:
+            print(f'(ข) ข้าม: ตั้ง CONTRACTS_DIR ไว้ที่ {CONTRACTS} แต่ไม่เจอโฟลเดอร์นั้น')
+        else:
+            print('(ข) ข้าม: ไม่ได้ตั้ง CONTRACTS_DIR — ฝั่งนี้ต้องรันจากเครื่องที่มีรีโปหลัก (เทียบเอกสารสดกับสัญญาบน main)')
+            print('     ฝั่ง (ก) ซึ่งเป็นด่านแดงตัวจริง ไม่ต้องใช้รีโปหลัก ⇒ ผลข้างบนใช้ได้ตามปกติ')
         return 1 if (stale or missing) else 0
     main_sig, clashes = contracts_signals()
     coming = compare(live_loose, main_sig, 'ของสด', 'สัญญา main')
