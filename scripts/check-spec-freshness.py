@@ -188,6 +188,41 @@ def compare(left, right, left_name, right_name):
 
 
 
+def not_mounted_from_vendor(vendor: dict) -> tuple[set[str], bool]:
+    """ชื่อ schema ของ route ที่ **สำเนาเอง** มาร์ก x-not-mounted ไว้ · คืน (ชื่อ, มีมาร์กไหม)
+
+    🔴 ทำไมต้องอ่านจากสำเนา ไม่ใช่จากสัญญาเท่านั้น: ใน CI **ไม่มีรีโปหลัก** ⇒ ตัวอ่าน
+    สัญญาคืนเซตว่าง ⇒ สาม schema ของ exports ขึ้นแดงทั้งที่ถูกต้อง ⇒ และข้อความที่ขึ้น
+    คือ "route ของมันไม่ได้มาร์ก x-not-mounted" **ซึ่งเป็นคำยืนยันเรื่องที่ด่านไม่ได้วัด**
+    ⇒ ด่านที่พูดแทนสิ่งที่มองไม่เห็น แย่กว่าด่านที่บอกว่ามองไม่เห็น
+
+    มาร์กเดินทางมากับข้อมูลที่มันอธิบาย ⇒ วัน mount จริง สัญญาเลิกมาร์ก สำเนาที่สร้าง
+    ใหม่ก็ไม่มีมาร์ก ⇒ การยกเว้นหายไปเอง ไม่มีรายชื่อให้ใครลืมแก้
+    """
+    names: set[str] = set()
+    found_mark = False
+    for item in (vendor.get('paths') or {}).values():
+        if not isinstance(item, dict):
+            continue
+        path_marked = bool(item.get('x-not-mounted'))
+        for method, op in item.items():
+            if method not in ('get', 'post', 'put', 'patch', 'delete'):
+                continue
+            if path_marked or (isinstance(op, dict) and op.get('x-not-mounted')):
+                found_mark = True
+                names |= refs_in(op)
+    defs = (vendor.get('components') or {}).get('schemas') or {}
+    seen: set[str] = set()
+    queue = list(names)
+    while queue:
+        name = queue.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        queue.extend(refs_in(defs.get(name)) - seen)
+    return seen, found_mark
+
+
 def not_mounted_schemas() -> set[str]:
     """ชื่อ schema ที่ถูกอ้างจาก operation ซึ่งสัญญามาร์ก x-not-mounted ไว้
 
@@ -304,20 +339,40 @@ def main() -> int:
     # พิมพ์ชื่อออกมา ไม่ปล่อยให้เงียบ: ตัวเลข 97 เทียบ 94 ที่ไม่มีคำอธิบาย
     # อ่านเหมือนของเสีย และคนที่มาอ่านทีหลังจะไล่หาว่าหายไปไหน
     extra = sorted(set(vendor_strict) - set(live_strict))
+    undecidable = []
     if extra:
-        not_mounted = not_mounted_schemas()
+        # มาร์กในสำเนาก่อน เพราะ CI ไม่มีรีโปหลัก · แล้วเสริมด้วยสัญญาถ้าอ่านได้
+        vendor_marks, vendor_has_marks = not_mounted_from_vendor(vendor)
+        contract_marks = not_mounted_schemas()
+        not_mounted = vendor_marks | contract_marks
+        # แยก "ไม่ได้มาร์ก" ออกจาก "มองไม่เห็นมาร์ก" ให้ชัด
+        could_look = vendor_has_marks or bool(CONTRACTS.is_dir())
         for name in extra:
             if name in not_mounted:
                 print(f'  ⏸️  schema {name} มีในสำเนาแต่ไม่มีในเอกสารสด — '
                       f'route ของมันมาร์ก x-not-mounted ไว้ ถูกต้องแล้วที่สำเนายังมี')
-            else:
+            elif could_look:
                 print(f'  🔴 schema {name} มีในสำเนาแต่ไม่มีในเอกสารสด '
                       f'และ route ของมันไม่ได้มาร์ก x-not-mounted — สำเนาเกินมา')
+                # 🔴 บรรทัดนี้หายไปหนึ่งรอบตอนผมเขียนสถานะ ❓ เพิ่ม ⇒ ด่านพิมพ์แดง
+                # แล้ว exit 0 ⇒ ใบคุม (schema ที่กุขึ้นมา) ขึ้นแดงถูกต้องแต่ CI เขียว
+                # ⇒ ด่านที่แดงแล้วไม่ล้ม คือด่านที่ไม่มีอยู่ เจอเพราะรันใบคุมซ้ำ
+                # หลังแก้ ไม่ใช่เพราะอ่านโค้ด
+                stale.append(f'schema {name} เกินมาในสำเนา')
+            else:
+                undecidable.append(name)
+                print(f'  ❓ schema {name} มีในสำเนาแต่ไม่มีในเอกสารสด '
+                      f'— **ตัดสินไม่ได้**: สำเนานี้ไม่มีมาร์ก x-not-mounted เลย และ'
+                      f'เครื่องนี้อ่านสัญญาไม่ได้ ⇒ สร้างสำเนาใหม่ด้วย '
+                      f'scripts/build-vendored-spec.mjs ซึ่งคงมาร์กไว้ให้ CI อ่านได้')
                 stale.append(f'schema {name} เกินมาในสำเนา')
 
     if not stale and not missing:
+        # นับเฉพาะที่ยกเว้นจริง ไม่ใช่ len(extra) ทั้งก้อน: ถ้ามีตัวแดงอยู่ด้วย
+        # ประโยคนี้จะอ่านเหมือนยกเว้นมันไปแล้ว ซึ่งเป็นคำโฆษณาของด่านเอง
+        exempt = len(extra) - len(undecidable)
         print('  ✅ สำเนาตรงกับของที่ลูกค้าได้'
-              + (f' (ไม่นับ {len(extra)} schema ของ route ที่ยังไม่ mount)' if extra else ''))
+              + (f' (ไม่นับ {exempt} schema ของ route ที่ยังไม่ mount)' if exempt else ''))
 
     # (ข)+(ค) ยังไม่ deploy = คำเตือน ไม่ใช่สีแดง
     print()
@@ -327,7 +382,7 @@ def main() -> int:
         else:
             print('(ข) ข้าม: ไม่ได้ตั้ง CONTRACTS_DIR — ฝั่งนี้ต้องรันจากเครื่องที่มีรีโปหลัก (เทียบเอกสารสดกับสัญญาบน main)')
             print('     ฝั่ง (ก) ซึ่งเป็นด่านแดงตัวจริง ไม่ต้องใช้รีโปหลัก ⇒ ผลข้างบนใช้ได้ตามปกติ')
-        return 1 if (stale or missing) else 0
+        return 1 if (stale or missing or undecidable) else 0
     main_sig, clashes = contracts_signals()
     coming = compare(live_loose, main_sig, 'ของสด', 'สัญญา main')
     print(f'(ข) เอกสารสดเทียบสัญญาบน main — {len(coming)} จุดที่สัญญาเดินหน้าไปก่อน (ยังไม่ deploy)')
@@ -337,7 +392,7 @@ def main() -> int:
         print(f'  (ชื่อ schema ที่ซ้ำข้ามไฟล์สัญญาและนิยามไม่เหมือนกัน ข้ามไว้: {", ".join(clashes)})')
     if coming:
         print('\n(ค) to-do ตอน deploy ลง: regenerate สำเนา แล้วไล่ยืนยันทุกบรรทัด ⚠️ ข้างบน')
-    return 1 if (stale or missing) else 0
+    return 1 if (stale or missing or undecidable) else 0
 
 
 if __name__ == '__main__':
