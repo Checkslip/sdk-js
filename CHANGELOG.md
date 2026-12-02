@@ -5,6 +5,17 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.9.0](https://github.com/Checkslip/sdk-js/compare/v0.8.2...v0.9.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* `Party.bank` and `SlipSummary.sender_bank` are now `Bank | null`. A transfer from a wallet has no bank, so the API sends null, and reading the bank without a null check is an error (TS18047). Check `kind` and read `wallet` when it is `WALLET`. Two more surfaces move with it: `ReceiverKind` gained `WALLET`, so an exhaustive switch that ends in a never check no longer compiles (TS2345); and `Balance.last_entry_id`, `Balance.lots` and `Balance.next_expires_at` are now required, so an object literal written by hand must carry them (TS2739).
+
+### Features
+
+* refresh the spec to verify 0.82.0 and regenerate ([3d1a4ac](https://github.com/Checkslip/sdk-js/commit/3d1a4ac3170e7f37906d34c7b9c8d3a29849b496))
+
 ## [0.8.2](https://github.com/Checkslip/sdk-js/compare/v0.8.1...v0.8.2) (2026-12-01)
 
 
