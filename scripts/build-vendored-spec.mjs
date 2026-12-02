@@ -29,7 +29,7 @@
 //
 // Run from this repo, under Node, not bun:
 //   node scripts/build-vendored-spec.mjs [monorepo] [out]
-import { writeFileSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { writeFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -44,6 +44,12 @@ const out = resolve(process.argv[3] ?? "spec/openapi.json");
 // of a real one.
 const work = mkdtempSync(join(tmpdir(), "checkslip-spec-"));
 const sh = (cmd) => execFileSync("bash", ["-c", cmd], { stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 });
+
+// The tree holds a checkout of the contracts and an npm install, several MB a
+// run, and three were left behind on this machine before this was added.
+// Registered before the work, so a thrown error clears it too.
+const cleanup = () => rmSync(work, { recursive: true, force: true });
+process.on("exit", cleanup);
 sh(`git -C ${JSON.stringify(mono)} archive main contracts site/src/lib/contracts | tar -x -C ${JSON.stringify(work)}`);
 
 // The site's assembler imports `yaml`. The monorepo has no node_modules
