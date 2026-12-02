@@ -995,10 +995,10 @@
       "get": {
         "operationId": "listApiRequests",
         "summary": "List API requests",
-        "description": "Requests this account sent, by API key and in the web app, newest first. Each row has its request_id, route, http_status, outcome_code and the api_key_id used. Pass trans_ref or qr_sha256 to see whether a slip was sent before. Defaults to the last 24 hours; at most 31 days per call. Use next_cursor for the next page; there is no total. Uses no credit. Needs an API key with audit:read, or the web app sign-in. Records hold no names, phone numbers, emails or full account numbers. The caller IP: each row has the network range (/24 or /48) and a value that shows whether requests came from the same address (client_ip_prefix, client_ip_hmac). The full IP address of each request is kept separately for 90 days to protect against attacks and fraud, and is not shown here.",
+        "description": "Requests this account sent, by API key and in the web app, newest first. Each row has its request_id, route, http_status, outcome_code and the api_key_id used. Pass trans_ref or qr_sha256 to see whether a slip was sent before. Defaults to the last 24 hours; at most 31 days per call. Use next_cursor for the next page; there is no total. Uses no credit. Needs an API key with audit:read, or the web app sign-in. Records hold no names, phone numbers, emails or full account numbers. The caller IP: each row has the network range (/24 or /48) and a value that shows whether requests came from the same address (client_ip_prefix, client_ip_hmac). The full IP address of each request is kept in the system usage logs for 90 days to protect against attacks and fraud, and is not shown here.",
         "x-checkslip-th": {
           "summary": "ดูบันทึกคำขอ API",
-          "description": "แสดงคำขอที่บัญชีนี้ส่งเข้ามาทั้งผ่าน API key และเว็บแอป ใหม่สุดก่อน · แต่ละรายการมี request_id, route, http_status, outcome_code และ api_key_id ที่ใช้ · ส่ง trans_ref หรือ qr_sha256 เพื่อดูว่าเคยส่งสลิปใบนั้นมาแล้วหรือยัง · ค่าเริ่มต้นคือ 24 ชั่วโมงล่าสุด ดูได้ครั้งละไม่เกิน 31 วัน ใช้ next_cursor เพื่อดูหน้าถัดไป ไม่มียอดรวม · ไม่หักเครดิต · ใช้ API key ที่มีสิทธิ์ audit:read หรือเข้าสู่ระบบบนเว็บแอป · บันทึกไม่เก็บชื่อ เบอร์ อีเมล หรือเลขบัญชีแบบเต็ม · IP ของผู้เรียก: แต่ละรายการมีช่วงเครือข่าย (/24 หรือ /48) กับค่าที่ใช้ดูว่าคำขอมาจากที่อยู่เดียวกันหรือไม่ (client_ip_prefix, client_ip_hmac) · ที่อยู่ IP แบบเต็มของแต่ละคำขอเก็บแยกไว้ 90 วันเพื่อป้องกันการโจมตีและการทุจริต และไม่แสดงในรายการนี้"
+          "description": "แสดงคำขอที่บัญชีนี้ส่งเข้ามาทั้งผ่าน API key และเว็บแอป ใหม่สุดก่อน · แต่ละรายการมี request_id, route, http_status, outcome_code และ api_key_id ที่ใช้ · ส่ง trans_ref หรือ qr_sha256 เพื่อดูว่าเคยส่งสลิปใบนั้นมาแล้วหรือยัง · ค่าเริ่มต้นคือ 24 ชั่วโมงล่าสุด ดูได้ครั้งละไม่เกิน 31 วัน ใช้ next_cursor เพื่อดูหน้าถัดไป ไม่มียอดรวม · ไม่หักเครดิต · ใช้ API key ที่มีสิทธิ์ audit:read หรือเข้าสู่ระบบบนเว็บแอป · บันทึกไม่เก็บชื่อ เบอร์ อีเมล หรือเลขบัญชีแบบเต็ม · IP ของผู้เรียก: แต่ละรายการมีช่วงเครือข่าย (/24 หรือ /48) กับค่าที่ใช้ดูว่าคำขอมาจากที่อยู่เดียวกันหรือไม่ (client_ip_prefix, client_ip_hmac) · ที่อยู่ IP แบบเต็มของแต่ละคำขอเก็บไว้ใน log การใช้งานระบบ 90 วันเพื่อป้องกันการโจมตีและการทุจริต และไม่แสดงในรายการนี้"
         },
         "x-docs": "https://checkslip.com/en/docs/list-api-requests",
         "tags": [
@@ -6911,6 +6911,10 @@
                 "$ref": "#/components/schemas/Channel"
               },
               {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              },
+              {
                 "type": "null"
               }
             ]
@@ -7048,7 +7052,15 @@
             }
           },
           "channel": {
-            "$ref": "#/components/schemas/Channel"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Channel"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "action": {
             "description": "The action, e.g. api_key.created. New names can appear at any time: if your code meets one it does not know, show the name as received (or group it by the part before the first dot); do not drop the row or treat it as an error. Several actions by our team are grouped under one name, for example account.restricted or account.restriction_lifted, so do not expect one name to map to one internal action.",
@@ -9063,7 +9075,15 @@
         ],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/PartyKind"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartyKind"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "bank": {
             "description": "This side's bank. It is null when kind is WALLET, because the money is in a wallet, not at a bank, so have your code check kind before reading this field rather than assuming a bank is always there.",
@@ -9391,7 +9411,15 @@
         ],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/ReceiverKind"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiverKind"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "bank": {
             "oneOf": [
@@ -9579,7 +9607,15 @@
             ]
           },
           "transferred_at_precision": {
-            "$ref": "#/components/schemas/TimePrecision"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimePrecision"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "amount": {
             "description": "The amount of the transfer. It arrives in the full shape only; the short shape does not send it, nor satang or currency inside it, so do not write code that needs an amount every time, and the wording on satang applies only when you get the full shape.",
@@ -9654,12 +9690,20 @@
             "x-checkslip-th": {
               "description": "ผลตรวจรายการโอนกับธนาคาร · คำตอบ 200 เป็น FOUND, NOT_FOUND หรือ DUPLICATE เท่านั้น ผลอื่นมาเป็นข้อผิดพลาด ไม่ใช่ 200 · เป็นชุดเปิด เราเพิ่มคำใหม่ได้ ถ้าโค้ดคุณเจอคำที่ไม่รู้จัก ให้ถือว่าไม่ใช่ FOUND อย่าให้โค้ดพังหรือรับเงินไปก่อน"
             },
-            "type": "string",
-            "enum": [
-              "FOUND",
-              "NOT_FOUND",
-              "DUPLICATE",
-              "PENDING"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "FOUND",
+                  "NOT_FOUND",
+                  "DUPLICATE",
+                  "PENDING"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
             ]
           },
           "checked_at": {
@@ -9716,9 +9760,13 @@
             "x-checkslip-th": {
               "description": "ผลตรวจรายการโอนกับธนาคาร ค่าและความหมายเดียวกับ outcome ของ GET /api/slips/{request_id} · ข้อความนี้เป็นผลสุดท้ายของการตรวจครั้งนั้น และตอนนี้ไม่มี PENDING เพราะยังไม่เปิดใช้"
             },
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/CheckOutcome"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
               }
             ]
           },
@@ -9746,9 +9794,9 @@
             "$ref": "#/components/schemas/ClientReference"
           },
           "slip": {
-            "description": "The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the bank shows them (a field the bank does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE).",
+            "description": "The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the bank shows them (a field the bank does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE). A message first sent before 4 Dec 2026 may lack sender.account_masked and receiver.account_masked when it is sent again (a resend is the same message, byte for byte), so read those two fields only when they are present.",
             "x-checkslip-th": {
-              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · FOUND ได้แบบเต็ม ซึ่งมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง (ช่องที่ธนาคารไม่แสดงเป็น null) · ฝั่งที่จ่ายหรือรับด้วยวอลเล็ท (kind ของฝั่งนั้นเป็น WALLET) ไม่มีธนาคารและไม่มีชื่อ แบบเต็มจึงได้ sender.bank หรือ receiver.bank กับ name_th / name_en ของฝั่งนั้นเป็น null ส่วนแบบย่อได้ sender_bank เป็น null (kind ของแบบย่อเป็นของฝั่งผู้โอน) และแบบย่อไม่มีช่องชื่ออยู่แล้ว ให้ดู kind ของฝั่งที่จะอ่านก่อนทุกครั้ง เงินที่เข้าบัญชีธนาคารยังได้ receiver.bank ตามเดิม · DUPLICATE ได้แบบเต็มจากการตรวจครั้งแรก ถ้าครั้งแรกยังไม่เกิน 90 วัน ไม่งั้นได้แบบย่อ · ผลอื่นได้แบบย่อ · ไม่มีช่องนี้เมื่ออ่าน QR ไม่ได้หรือไฟล์ใช้ไม่ได้ (INVALID_QR, INVALID_FILE)"
+              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · FOUND ได้แบบเต็ม ซึ่งมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง (ช่องที่ธนาคารไม่แสดงเป็น null) · ฝั่งที่จ่ายหรือรับด้วยวอลเล็ท (kind ของฝั่งนั้นเป็น WALLET) ไม่มีธนาคารและไม่มีชื่อ แบบเต็มจึงได้ sender.bank หรือ receiver.bank กับ name_th / name_en ของฝั่งนั้นเป็น null ส่วนแบบย่อได้ sender_bank เป็น null (kind ของแบบย่อเป็นของฝั่งผู้โอน) และแบบย่อไม่มีช่องชื่ออยู่แล้ว ให้ดู kind ของฝั่งที่จะอ่านก่อนทุกครั้ง เงินที่เข้าบัญชีธนาคารยังได้ receiver.bank ตามเดิม · DUPLICATE ได้แบบเต็มจากการตรวจครั้งแรก ถ้าครั้งแรกยังไม่เกิน 90 วัน ไม่งั้นได้แบบย่อ · ผลอื่นได้แบบย่อ · ไม่มีช่องนี้เมื่ออ่าน QR ไม่ได้หรือไฟล์ใช้ไม่ได้ (INVALID_QR, INVALID_FILE) · ข้อความที่ส่งครั้งแรกก่อน 4 ธ.ค. 2026 เมื่อส่งซ้ำอาจไม่มี sender.account_masked และ receiver.account_masked (ส่งซ้ำ = ข้อความเดิมทุก byte) ให้อ่านสองช่องนี้เมื่อมีมาเท่านั้น"
             },
             "oneOf": [
               {
@@ -9870,7 +9918,15 @@
             ]
           },
           "outcome": {
-            "$ref": "#/components/schemas/CheckOutcome"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckOutcome"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "checked_at": {
             "type": "string",
@@ -10051,9 +10107,17 @@
             "minimum": 0
           },
           "truncated": {
+            "description": "true when the set you asked for passed 100,000,000 rows and the job stopped there, so the files you get are not the whole set. It always comes with truncated_after and continue_cursor: send continue_cursor as the cursor of your next export request, with the same filters, to get the rest.",
+            "x-checkslip-th": {
+              "description": "เป็น true เมื่อรายการที่ขอเกิน 100,000,000 แถว งานจึงหยุดที่ตรงนั้น ไฟล์ที่ได้ยังไม่ครบ · มาพร้อม truncated_after และ continue_cursor เสมอ ⇒ ส่ง continue_cursor เป็น cursor ของคำขอส่งออกครั้งถัดไป โดยใช้ตัวกรองเดิม เพื่อเอาส่วนที่เหลือ"
+            },
             "type": "boolean"
           },
           "truncated_after": {
+            "description": "The last row written to the files (rows go newest first), so everything older than this row is not in them yet. Show on screen where this export stops, so whoever uses it knows there is more to come.",
+            "x-checkslip-th": {
+              "description": "แถวสุดท้ายที่เขียนลงไฟล์ (เรียงจากใหม่ไปเก่า) ⇒ รายการที่เก่ากว่าแถวนี้ยังไม่อยู่ในไฟล์ · ให้แสดงบนจอว่าไฟล์นี้ครอบคลุมถึงแถวไหน เพื่อให้คนที่ใช้รู้ว่ายังมีส่วนที่เหลือ"
+            },
             "type": [
               "object",
               "null"
@@ -10133,7 +10197,15 @@
             "$ref": "#/components/schemas/verify.TransRef"
           },
           "kind": {
-            "$ref": "#/components/schemas/PartyKind"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartyKind"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "sender_bank": {
             "description": "The sending bank, as read from the QR. It is null when kind is WALLET, so read sender_wallet then. Have your code check kind before reading this field.",
@@ -10791,7 +10863,15 @@
             ]
           },
           "transferred_at_precision": {
-            "$ref": "#/components/schemas/TimePrecision"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimePrecision"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "amount": {
             "description": "The amount of the transfer. It arrives in the full shape only; the short shape does not send it, nor satang or currency inside it, so do not write code that needs an amount every time, and the wording on satang applies only when you get the full shape.",
@@ -10845,7 +10925,15 @@
             "$ref": "#/components/schemas/webhook.TransRef"
           },
           "kind": {
-            "$ref": "#/components/schemas/PartyKind"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartyKind"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            ]
           },
           "sender_bank": {
             "description": "The sending bank, as read from the QR. It is null when kind is WALLET, so read sender_wallet then. Have your code check kind before reading this field.",

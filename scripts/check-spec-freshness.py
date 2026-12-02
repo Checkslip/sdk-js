@@ -187,6 +187,92 @@ def compare(left, right, left_name, right_name):
     return rows
 
 
+
+def not_mounted_schemas() -> set[str]:
+    """ชื่อ schema ที่ถูกอ้างจาก operation ซึ่งสัญญามาร์ก x-not-mounted ไว้
+
+    อ่านจากสัญญาตรง ๆ ไม่ใช่รายชื่อที่พิมพ์ไว้ในสคริปต์นี้ ⇒ วันที่ route ถูก mount
+    จริงและมาร์กถูกลบ ด่านนี้จะเลิกยกเว้นเองโดยไม่มีใครต้องมาแก้ที่นี่ ซึ่งตรงกับ
+    ขั้นที่สัญญาเขียนไว้ว่าต้องทำอะไรพร้อมกันวัน mount
+
+    🔴 อ่านผ่าน `git show main:<path>` เหมือน contract_signals ข้างบน ไม่ใช่อ่าน
+    โฟลเดอร์ทำงาน — รอบแรกผมเขียน rglob บนต้นไม้ทำงาน ซึ่งเป็นรูปเดียวกับที่
+    docstring ของฟังก์ชันนั้นเตือนไว้เอง: ป้ายว่า "สัญญาบน main" แต่วัดต้นไม้ของตัวเอง
+    """
+    if not CONTRACTS.is_dir():
+        return set()
+    import subprocess, yaml
+    repo = CONTRACTS.parent
+    listing = subprocess.run(['git', '-C', str(repo), 'ls-tree', '-r', '--name-only', 'main', 'contracts/'],
+                             capture_output=True, text=True)
+    if listing.returncode != 0:
+        return set()
+    names: set[str] = set()
+    for rel in sorted(l for l in listing.stdout.splitlines() if l.endswith('/openapi.yaml')):
+        blob = subprocess.run(['git', '-C', str(repo), 'show', f'main:{rel}'], capture_output=True, text=True)
+        if blob.returncode != 0:
+            continue
+        try:
+            doc = yaml.safe_load(blob.stdout) or {}
+        except yaml.YAMLError:
+            continue
+        for item in (doc.get('paths') or {}).values():
+            if not isinstance(item, dict):
+                continue
+            path_marked = bool(item.get('x-not-mounted'))
+            for method, op in item.items():
+                if method not in ('get', 'post', 'put', 'patch', 'delete'):
+                    continue
+                if path_marked or (isinstance(op, dict) and op.get('x-not-mounted')):
+                    names |= refs_in(op)
+
+    # ปิดวงให้ครบ: schema ที่ถูกอ้างจาก schema ที่ถูกอ้าง ก็ต้องนับด้วย
+    #
+    # 🔴 รอบแรกผมไล่แค่ชั้นเดียวจาก operation ⇒ ExportColumn ขึ้นแดงว่า "สำเนาเกินมา"
+    # ทั้งที่มันถูกอ้างจาก ExportRequest ซึ่งเป็นของ route ที่ไม่ mount ⇒ ด่านจะชี้ว่า
+    # ของถูกเป็นของผิด ซึ่งแย่กว่าปล่อยผ่าน เพราะคนจะไปแก้ของที่ไม่ได้พัง
+    defs = {}
+    for rel in sorted(l for l in listing.stdout.splitlines() if l.endswith('/openapi.yaml')):
+        blob = subprocess.run(['git', '-C', str(repo), 'show', f'main:{rel}'], capture_output=True, text=True)
+        if blob.returncode != 0:
+            continue
+        try:
+            doc = yaml.safe_load(blob.stdout) or {}
+        except yaml.YAMLError:
+            continue
+        for name, node in ((doc.get('components') or {}).get('schemas') or {}).items():
+            defs.setdefault(name, node)
+
+    seen = set()
+    queue = list(names)
+    while queue:
+        name = queue.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        for ref in refs_in(defs.get(name)):
+            if ref not in seen:
+                queue.append(ref)
+    return seen
+
+
+def refs_in(node, depth: int = 0) -> set[str]:
+    """ทุกชื่อ schema ที่ $ref ชี้ถึง ไล่ลงไปในทุกชั้น"""
+    out: set[str] = set()
+    if depth > 8:
+        return out
+    if isinstance(node, dict):
+        ref = node.get('$ref')
+        if isinstance(ref, str) and '/' in ref:
+            out.add(ref.rsplit('/', 1)[1])
+        for v in node.values():
+            out |= refs_in(v, depth + 1)
+    elif isinstance(node, list):
+        for v in node:
+            out |= refs_in(v, depth + 1)
+    return out
+
+
 def main() -> int:
     if not VENDOR.is_file():
         print(f'วัดไม่ได้: ไม่เจอสำเนา vendor ที่ {VENDOR}')
@@ -209,8 +295,29 @@ def main() -> int:
         print(f'  🔴 {row}')
     for name in missing:
         print(f'  🔴 schema {name} มีในของสด แต่สำเนาไม่มี')
+
+    # schema ที่สำเนามีแต่เอกสารสดไม่มี ไม่ใช่ของเสีย ถ้า route ของมันถูกมาร์ก
+    # x-not-mounted ในสัญญา: เอกสารที่เสิร์ฟตัด operation ที่ยังไม่ mount ออก
+    # แต่ SDK ยังต้องมีชนิดนั้น เพราะเมธอดยังอยู่พร้อมประโยค Not available yet
+    # และถอดทิ้งวันนี้แล้วใส่คืนวัน mount คือ breaking สองรอบ (pm h-mx6p1kkda2fde8)
+    #
+    # พิมพ์ชื่อออกมา ไม่ปล่อยให้เงียบ: ตัวเลข 97 เทียบ 94 ที่ไม่มีคำอธิบาย
+    # อ่านเหมือนของเสีย และคนที่มาอ่านทีหลังจะไล่หาว่าหายไปไหน
+    extra = sorted(set(vendor_strict) - set(live_strict))
+    if extra:
+        not_mounted = not_mounted_schemas()
+        for name in extra:
+            if name in not_mounted:
+                print(f'  ⏸️  schema {name} มีในสำเนาแต่ไม่มีในเอกสารสด — '
+                      f'route ของมันมาร์ก x-not-mounted ไว้ ถูกต้องแล้วที่สำเนายังมี')
+            else:
+                print(f'  🔴 schema {name} มีในสำเนาแต่ไม่มีในเอกสารสด '
+                      f'และ route ของมันไม่ได้มาร์ก x-not-mounted — สำเนาเกินมา')
+                stale.append(f'schema {name} เกินมาในสำเนา')
+
     if not stale and not missing:
-        print('  ✅ สำเนาตรงกับของที่ลูกค้าได้')
+        print('  ✅ สำเนาตรงกับของที่ลูกค้าได้'
+              + (f' (ไม่นับ {len(extra)} schema ของ route ที่ยังไม่ mount)' if extra else ''))
 
     # (ข)+(ค) ยังไม่ deploy = คำเตือน ไม่ใช่สีแดง
     print()
