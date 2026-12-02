@@ -132,3 +132,17 @@ jobs:
       # the API always sends is a field no test has ever seen.
       - name: Compare the fixtures with the document
         run: python3 scripts/check-models.py --repo . --document openapi-published.json --fixtures
+      # The types here are generated from spec/openapi.json, a copy. Every
+      # check above reads that copy, so all of them can be green while the
+      # document customers are served has already moved on — the copy is the
+      # one thing none of them can see past. Written by checkslip/qa.
+      #
+      # Side (a) compares the copy with the live document and is red when they
+      # differ: a stale copy means the types describe an API nobody is being
+      # served. Side (b) compares the live document with the contracts on main
+      # and only warns, because a contract that has moved ahead of a deploy is
+      # not a defect here, and a check that is red for something this repo
+      # cannot fix is a check people stop reading. It needs the monorepo, so in
+      # CI it says it skipped rather than passing quietly.
+      - name: Compare the vendored spec with the document the site serves
+        run: SPEC_VENDOR=spec/openapi.json python3 scripts/check-spec-freshness.py
