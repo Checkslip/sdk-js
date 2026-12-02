@@ -90,6 +90,34 @@ export type CheckOutcome = Schemas["CheckOutcome"];
 export type Money = Schemas["verify.Money"];
 /** A bank as shown on a slip. */
 export type Bank = Schemas["Bank"];
+/**
+ * A wallet as shown on a slip, in place of a bank.
+ *
+ * Read it when that side's `kind` is `WALLET`, because `bank` is `null` then.
+ */
+export type Wallet = Schemas["Wallet"];
+/**
+ * Where one side's money is held.
+ *
+ * The API may add words to this set, so a value this version does not list is
+ * still a string: when your code meets one it does not know, do not assume
+ * `bank` or `wallet` is set.
+ */
+export type PartyKind = Schemas["PartyKind"];
+/**
+ * What kind of account received a transfer.
+ *
+ * The API may add words to this set, so a value this version does not list is
+ * still a string: treat one your code does not know as not a bank account.
+ */
+export type ReceiverKind = Schemas["ReceiverKind"];
+/**
+ * How precise a slip's `transferred_at` is.
+ *
+ * The API may add words to this set, so a value this version does not list is
+ * still a string: treat one you do not know as `MINUTE`.
+ */
+export type TimePrecision = Schemas["TimePrecision"];
 /** Sender of a transfer. */
 export type Party = Schemas["Party"];
 /** Receiver of a transfer. */
