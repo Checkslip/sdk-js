@@ -4,7 +4,7 @@
 
 The official JavaScript and TypeScript client for the [Checkslip API](https://checkslip.com/docs).
 
-Checkslip looks up a Thai bank transfer with the banking system. You send the text of the QR code on a slip, or a photo of the slip, and Checkslip returns what the sending bank holds for that transfer: amount, time, sender and receiver, as far as the bank shows them. Whether to accept the payment is your decision, made against your own order.
+Checkslip looks up Thai transfer slips. You send the text of the QR code on a slip, or a photo of the slip, and Checkslip returns what the source holds for that transfer: amount, time, sender and receiver, as far as it shows them. Whether to accept the payment is your decision, made against your own order.
 
 The package runs on Node.js 22 or later, Bun, Deno, Cloudflare Workers, Vercel Edge and other runtimes that have `fetch`. It has no runtime dependencies and ships ESM, CommonJS and TypeScript types.
 
@@ -77,10 +77,10 @@ const check = await checkslip.slips.lookup({ image: form.get("slip") as File });
 
 | Outcome     | Meaning                                                                                                                                                                                                                             | Credit used |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `FOUND`     | The bank returned the transfer. Details are in `slip`.                                                                                                                                                                              | 1           |
+| `FOUND`     | The source returned the transfer. Details are in `slip`.                                                                                                                                                                              | 1           |
 | `NOT_FOUND` | No transfer matching this slip at the time of the lookup.                                                                                                                                                                           | 0           |
 | `DUPLICATE` | This account already looked this transfer up and found it, within the time we keep transfer references · `duplicate_of` points to the check that found it                                                                           | 0           |
-| `PENDING`   | Not in use yet. A lookup is answered in one call, so when the bank does not show the transfer the API answers with a 503 `UNAVAILABLE` error and does not look again. The value stays in the type, so existing code still compiles. | 0           |
+| `PENDING`   | Not in use yet. A lookup is answered in one call, so when the source does not show the transfer the API answers with a 503 `UNAVAILABLE` error and does not look again. The value stays in the type, so existing code still compiles. | 0           |
 
 These are normal results, so the SDK returns them instead of throwing. Problems with the request itself, such as an unreadable QR code, come back as errors (see below). The full list is at [checkslip.com/docs/outcomes](https://checkslip.com/en/docs/outcomes).
 
@@ -143,12 +143,12 @@ Every error code and what to do about it: [checkslip.com/docs/errors](https://ch
 
 ### No definite answer (503 `UNAVAILABLE`)
 
-A lookup the banking system does not settle throws `ServiceUnavailableError` with `code` `"UNAVAILABLE"`, and uses no credit. `reason` says why, and `retryAfter` is the wait the API asked for.
+A lookup the source does not settle throws `ServiceUnavailableError` with `code` `"UNAVAILABLE"`, and uses no credit. `reason` says why, and `retryAfter` is the wait the API asked for.
 
 | `reason`        | What it means                                                                                                        | `retryAfter` |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------ |
 | `"NOT_SEEN"`    | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s         |
-| `"SOURCE_DOWN"` | No usable answer from the banking system.                                                                            | 30 s         |
+| `"SOURCE_DOWN"` | No usable answer from the source.                                                                            | 30 s         |
 
 ```ts
 import { ServiceUnavailableError } from "@checkslip/sdk";
