@@ -82,7 +82,18 @@ export type SlipCheckRecord = Schemas["SlipCheckRecord"];
 export type Slip = Schemas["Slip"];
 /** Shorter slip data for outcomes other than FOUND. */
 export type SlipSummary = Schemas["SlipSummary"];
-/** Outcome of a lookup in `SlipCheck`. */
+/**
+ * Outcome of a lookup in `SlipCheck`.
+ *
+ * The set is open: the API can add a value here later. Treat a value your code
+ * does not know as not FOUND; it does not say the transfer happened. Test for
+ * "FOUND", because a test written against "NOT_FOUND" lets a new value count
+ * as a payment.
+ *
+ *     if (check.outcome === "FOUND") {
+ *       // the source showed the transfer
+ *     }
+ */
 export type LookupOutcome = Schemas["SlipCheck"]["outcome"];
 /** Every outcome a stored lookup can have. */
 export type CheckOutcome = Schemas["CheckOutcome"];
