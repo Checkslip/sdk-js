@@ -15,10 +15,12 @@
  * runs only when CHECKSLIP_SMOKE_IMAGE names one. The rest are reads.
  */
 
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import process from "node:process";
 
 import { Checkslip, CheckslipError } from "../src/index.js";
+import type { WebhookEndpointWithSecret } from "../src/types.js";
 
 let failed = 0;
 
@@ -92,6 +94,96 @@ await step("webhook endpoints (webhook:read)", async () => {
 await step("event types (webhook:read)", async () => {
   const types = await client.webhooks.eventTypes.list();
   return `${types.length} event types`;
+});
+
+// The only step that writes. Everything it creates is deleted in the same
+// step, including when an assertion in the middle fails: an endpoint left
+// behind on a real account would keep receiving deliveries.
+//
+// It needs a key with webhook write access. With a read-only key the API
+// refuses the create, and the step says so instead of failing the run, so the
+// same file works with either key.
+await step("webhook endpoint lifecycle (webhook:write)", async () => {
+  const url = `https://example.com/checkslip-sdk-smoke/${randomUUID()}`;
+  let created: WebhookEndpointWithSecret;
+  try {
+    created = await client.webhooks.endpoints.create({
+      url,
+      description: "checkslip SDK smoke test, deleted in the same run",
+      // Only a type the API reports as subscribable is accepted here. The
+      // document's EventType enum also holds "webhook.test", which the API
+      // refuses in this field with UNKNOWN_EVENT_TYPE: it is a type the API
+      // sends, not one you can subscribe to.
+      event_types: ["slip.checked"],
+    });
+  } catch (error) {
+    if (error instanceof CheckslipError && error.code === "FORBIDDEN") {
+      return "skipped: this key cannot write webhooks";
+    }
+    if (error instanceof CheckslipError && error.code === "ENDPOINT_LIMIT_REACHED") {
+      return "skipped: the account is at its endpoint limit, so nothing was created";
+    }
+    throw error;
+  }
+
+  const done: string[] = [];
+  try {
+    if (created.url !== url) throw new Error(`url came back as ${created.url}`);
+    // The secret is returned only here. Whether it arrived is worth asserting;
+    // the value itself is never printed and never leaves this block.
+    if (!created.secret) throw new Error("create returned no secret");
+    done.push(`created ${created.id}`);
+
+    const fetched = await client.webhooks.endpoints.get(created.id);
+    if (fetched.url !== url) throw new Error(`get returned ${fetched.url}`);
+    if (!fetched.enabled) throw new Error("a new endpoint should be enabled");
+    const hintBefore = fetched.secret_hint;
+
+    const updated = await client.webhooks.endpoints.update(created.id, {
+      description: "checkslip SDK smoke test, updated then deleted",
+    });
+    if (updated.description === fetched.description) {
+      throw new Error("update returned the old description");
+    }
+    done.push("updated");
+
+    // Rotation keeps the old secret alive for a while, and the response is the
+    // only place that says until when.
+    const rotation = await client.webhooks.endpoints.rotateSecret(created.id);
+    if (!rotation.previous_secret_expires_at) {
+      throw new Error("rotation did not say when the old secret stops working");
+    }
+    const afterRotation = await client.webhooks.endpoints.get(created.id);
+    if (afterRotation.secret_hint === hintBefore) {
+      throw new Error("the secret hint did not change, so the secret may not have");
+    }
+    done.push("secret rotated");
+
+    const delivery = await client.webhooks.endpoints.sendTest(created.id);
+    done.push(`test delivery ${delivery.id}`);
+  } finally {
+    // Reported, not thrown: a failed delete must not hide the failure that
+    // brought us here, and it has to be said out loud because it leaves
+    // something behind on a real account.
+    try {
+      await client.webhooks.endpoints.delete(created.id);
+      done.push("deleted");
+    } catch (error) {
+      const shown = error instanceof Error ? error.message : String(error);
+      console.log(`      LEFT BEHIND: delete ${created.id} failed: ${shown}`);
+    }
+  }
+
+  // Delete has to be visible to the next reader, not just accepted.
+  try {
+    await client.webhooks.endpoints.get(created.id);
+    throw new Error("the endpoint is still readable after delete");
+  } catch (error) {
+    if (!(error instanceof CheckslipError) || error.status !== 404) throw error;
+    done.push("gone");
+  }
+
+  return done.join(", ");
 });
 
 const imagePath = process.env.CHECKSLIP_SMOKE_IMAGE;
