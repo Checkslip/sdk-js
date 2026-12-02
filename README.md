@@ -47,7 +47,7 @@ const check = await checkslip.slips.lookup({
 if (check.outcome === "FOUND" && "sender" in check.slip) {
   const { amount, sender, receiver } = check.slip;
   console.log(amount.satang / 100, "THB");
-  console.log("from", sender.name_en, "at", sender.bank.code);
+  console.log("from", sender.name_en);
   console.log("to", receiver.name_en, receiver.account);
 }
 ```
