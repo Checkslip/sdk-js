@@ -74,11 +74,11 @@ export type UnavailableReason = "NOT_SEEN" | "SOURCE_DOWN";
 
 // Slips
 
-/** Result of a lookup: the outcome and what the bank returned. */
+/** Result of a lookup: the outcome and what the source returned. */
 export type SlipCheck = Schemas["SlipCheck"];
 /** One past lookup, as returned by `slips.list()` and `slips.get()`. */
 export type SlipCheckRecord = Schemas["SlipCheckRecord"];
-/** Transfer data the bank returned. Present in full when the outcome is FOUND. */
+/** Transfer data the source returned. Present in full when the outcome is FOUND. */
 export type Slip = Schemas["Slip"];
 /** Shorter slip data for outcomes other than FOUND. */
 export type SlipSummary = Schemas["SlipSummary"];
