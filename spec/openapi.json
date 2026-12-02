@@ -995,10 +995,10 @@
       "get": {
         "operationId": "listApiRequests",
         "summary": "List API requests",
-        "description": "Requests this account sent, by API key and in the web app, newest first. Each row has its request_id, route, http_status, outcome_code and the api_key_id used. Pass trans_ref or qr_sha256 to see whether a slip was sent before. Defaults to the last 24 hours; at most 31 days per call. Use next_cursor for the next page; there is no total. Uses no credit. Needs an API key with audit:read, or the web app sign-in. Records hold no names, phone numbers, emails or full account numbers. The caller IP is kept as a network range (/24 or /48) and a keyed hash of the full address, which lets you match requests from the same machine. Each row shows both (client_ip_prefix, client_ip_hmac); the full address is not stored.",
+        "description": "Requests this account sent, by API key and in the web app, newest first. Each row has its request_id, route, http_status, outcome_code and the api_key_id used. Pass trans_ref or qr_sha256 to see whether a slip was sent before. Defaults to the last 24 hours; at most 31 days per call. Use next_cursor for the next page; there is no total. Uses no credit. Needs an API key with audit:read, or the web app sign-in. Records hold no names, phone numbers, emails or full account numbers. The caller IP: each row has the network range (/24 or /48) and a value that shows whether requests came from the same address (client_ip_prefix, client_ip_hmac). The full IP address of each request is kept separately for 90 days to protect against attacks and fraud, and is not shown here.",
         "x-checkslip-th": {
           "summary": "ดูบันทึกคำขอ API",
-          "description": "แสดงคำขอที่บัญชีนี้ส่งเข้ามาทั้งผ่าน API key และเว็บแอป ใหม่สุดก่อน · แต่ละรายการมี request_id, route, http_status, outcome_code และ api_key_id ที่ใช้ · ส่ง trans_ref หรือ qr_sha256 เพื่อดูว่าเคยส่งสลิปใบนั้นมาแล้วหรือยัง · ค่าเริ่มต้นคือ 24 ชั่วโมงล่าสุด ดูได้ครั้งละไม่เกิน 31 วัน ใช้ next_cursor เพื่อดูหน้าถัดไป ไม่มียอดรวม · ไม่หักเครดิต · ใช้ API key ที่มีสิทธิ์ audit:read หรือเข้าสู่ระบบบนเว็บแอป · บันทึกไม่เก็บชื่อ เบอร์ อีเมล หรือเลขบัญชีแบบเต็ม · IP ของผู้เรียกเก็บเป็นช่วงเครือข่าย (/24 หรือ /48) กับค่าแฮชมีกุญแจของ IP เต็ม ใช้จับคู่คำขอจากเครื่องเดียวกันได้ · แต่ละรายการแสดงทั้งสองค่า (client_ip_prefix, client_ip_hmac) · ไม่เก็บ IP เต็ม"
+          "description": "แสดงคำขอที่บัญชีนี้ส่งเข้ามาทั้งผ่าน API key และเว็บแอป ใหม่สุดก่อน · แต่ละรายการมี request_id, route, http_status, outcome_code และ api_key_id ที่ใช้ · ส่ง trans_ref หรือ qr_sha256 เพื่อดูว่าเคยส่งสลิปใบนั้นมาแล้วหรือยัง · ค่าเริ่มต้นคือ 24 ชั่วโมงล่าสุด ดูได้ครั้งละไม่เกิน 31 วัน ใช้ next_cursor เพื่อดูหน้าถัดไป ไม่มียอดรวม · ไม่หักเครดิต · ใช้ API key ที่มีสิทธิ์ audit:read หรือเข้าสู่ระบบบนเว็บแอป · บันทึกไม่เก็บชื่อ เบอร์ อีเมล หรือเลขบัญชีแบบเต็ม · IP ของผู้เรียก: แต่ละรายการมีช่วงเครือข่าย (/24 หรือ /48) กับค่าที่ใช้ดูว่าคำขอมาจากที่อยู่เดียวกันหรือไม่ (client_ip_prefix, client_ip_hmac) · ที่อยู่ IP แบบเต็มของแต่ละคำขอเก็บแยกไว้ 90 วันเพื่อป้องกันการโจมตีและการทุจริต และไม่แสดงในรายการนี้"
         },
         "x-docs": "https://checkslip.com/en/docs/list-api-requests",
         "tags": [
@@ -2198,9 +2198,9 @@
             "in": "path",
             "required": true,
             "schema": {
-              "description": "The order's `id` or its ORD- code (any case, dashes optional).",
+              "description": "The order's `id` or its ORD- code (any case, dashes optional). An unknown value, a mistyped code, another kind's code such as CHK-, and another account's id or code all answer the same 404, which never says whether one exists.",
               "x-checkslip-th": {
-                "description": "id ของคำสั่งซื้อ หรือรหัส ORD- ของมัน (ตัวเล็กตัวใหญ่ได้ ไม่ใส่ขีดก็ได้)"
+                "description": "id ของคำสั่งซื้อ หรือรหัส ORD- ของมัน (ตัวเล็กตัวใหญ่ได้ ไม่ใส่ขีดก็ได้) · ค่าที่ไม่มีอยู่ รหัสที่พิมพ์ผิด รหัสของอย่างอื่นเช่น CHK- และ id หรือรหัสของบัญชีอื่น ตอบ 404 เหมือนกัน (ไม่บอกว่ารายการนั้นมีอยู่หรือไม่)"
               },
               "type": "string",
               "maxLength": 64
@@ -2355,8 +2355,12 @@
             "in": "path",
             "required": true,
             "schema": {
+              "description": "The order's `id` or its ORD- code (any case, dashes optional). An unknown value, a mistyped code, another kind's code such as CHK-, and another account's id or code all answer the same 404, which never says whether one exists.",
+              "x-checkslip-th": {
+                "description": "id ของคำสั่งซื้อ หรือรหัส ORD- ของมัน (ตัวเล็กตัวใหญ่ได้ ไม่ใส่ขีดก็ได้) · ค่าที่ไม่มีอยู่ รหัสที่พิมพ์ผิด รหัสของอย่างอื่นเช่น CHK- และ id หรือรหัสของบัญชีอื่น ตอบ 404 เหมือนกัน (ไม่บอกว่ารายการนั้นมีอยู่หรือไม่)"
+              },
               "type": "string",
-              "format": "uuid"
+              "maxLength": 64
             }
           }
         ],
@@ -2789,8 +2793,12 @@
             "in": "path",
             "required": true,
             "schema": {
+              "description": "The receipt's `id`, its number as printed on it (RC-…) or its order's ORD- code (any case · the ORD- code also works without dashes). An unknown value, a mistyped number or code, another kind's code such as CHK-, and another account's number or code all answer the same 404, which never says whether one exists.",
+              "x-checkslip-th": {
+                "description": "id ของใบเสร็จ เลขที่ใบเสร็จตามที่พิมพ์บนใบ (RC-) หรือรหัส ORD- ของคำสั่งซื้อ (ตัวเล็กตัวใหญ่ได้ · รหัส ORD- ไม่ใส่ขีดก็ได้) · ค่าที่ไม่มีอยู่ เลขหรือรหัสที่พิมพ์ผิด รหัสของอย่างอื่นเช่น CHK- และเลขหรือรหัสของบัญชีอื่น ตอบ 404 เหมือนกัน (ไม่บอกว่ารายการนั้นมีอยู่หรือไม่)"
+              },
               "type": "string",
-              "format": "uuid"
+              "maxLength": 64
             }
           }
         ],
@@ -2986,7 +2994,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "pattern": "^[0-9]{3}$"
+              "pattern": "^([0-9]{3}|TRUEMONEY)$"
             }
           },
           {
@@ -3216,8 +3224,16 @@
             "in": "path",
             "required": true,
             "schema": {
+              "description": "The lookup's request_id or its CHK- code (any case, dashes or spaces optional). An unknown value, a mistyped code, another kind's code such as ORD-, and another account's request_id or code all answer the same 404, which never says whether one exists.",
+              "x-checkslip-th": {
+                "description": "request_id ของการตรวจ หรือรหัส CHK- ของมัน (ตัวเล็กตัวใหญ่ได้ ไม่ใส่ขีดหรือเว้นวรรคก็ได้) · ค่าที่ไม่มีอยู่ รหัสที่พิมพ์ผิด รหัสของอย่างอื่นเช่น ORD- และ request_id หรือรหัสของบัญชีอื่น ตอบ 404 เหมือนกัน (ไม่บอกว่ารายการนั้นมีอยู่หรือไม่)"
+              },
               "type": "string",
-              "format": "uuid"
+              "maxLength": 64,
+              "examples": [
+                "0192f3a4-7777-7000-8000-000000000001",
+                "CHK-7K3M9-QX2HW"
+              ]
             }
           }
         ],
@@ -4229,22 +4245,26 @@
                   "found": {
                     "value": {
                       "request_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
+                      "code": "CHK-7K3M9-QX2HW",
                       "outcome": "FOUND",
                       "checked_at": "2026-10-29T10:41:02+07:00",
                       "slip": {
                         "trans_ref": "630210534087",
                         "transferred_at": "2026-10-29T10:33:30+07:00",
+                        "transferred_at_precision": "SECOND",
                         "amount": {
                           "satang": 5000,
                           "currency": "THB"
                         },
                         "sender": {
+                          "kind": "BANK_ACCOUNT",
                           "bank": {
                             "code": "KKP",
                             "bot_code": "069",
                             "name_th": "ธนาคารเกียรตินาคินภัทร",
                             "name_en": "Kiatnakin Phatra Bank"
                           },
+                          "wallet": null,
                           "name_th": "นาย สมชาย ใ",
                           "name_en": "MR. SOMCHAI J",
                           "account": "0439",
@@ -4258,33 +4278,39 @@
                             "name_th": "ธนาคารออมสิน",
                             "name_en": "Government Savings Bank"
                           },
+                          "wallet": null,
                           "name_th": "นางสาว สมหญิง ร",
                           "name_en": "MISS SOMYING R",
                           "account": "9681",
                           "account_masked": "xxx-x-xx968-1"
-                        }
+                        },
+                        "sender_note": null
                       }
                     }
                   },
                   "found_bill_payment": {
                     "value": {
                       "request_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e70",
+                      "code": "CHK-4F8RT-W2N6B",
                       "outcome": "FOUND",
                       "checked_at": "2026-10-29T10:41:02+07:00",
                       "slip": {
                         "trans_ref": "630210534088",
                         "transferred_at": "2026-10-29T10:33:30+07:00",
+                        "transferred_at_precision": "SECOND",
                         "amount": {
                           "satang": 125050,
                           "currency": "THB"
                         },
                         "sender": {
+                          "kind": "BANK_ACCOUNT",
                           "bank": {
                             "code": "KKP",
                             "bot_code": "069",
                             "name_th": "ธนาคารเกียรตินาคินภัทร",
                             "name_en": "Kiatnakin Phatra Bank"
                           },
+                          "wallet": null,
                           "name_th": "นาย สมชาย ใ",
                           "name_en": "MR. SOMCHAI J",
                           "account": "0439",
@@ -4293,27 +4319,76 @@
                         "receiver": {
                           "kind": "BILL_PAYMENT",
                           "bank": null,
+                          "wallet": null,
                           "name_th": "บริษัท ตัวอย่าง จำกัด",
                           "name_en": null,
                           "account": null,
                           "account_masked": null
-                        }
+                        },
+                        "sender_note": null
+                      }
+                    }
+                  },
+                  "found_wallet": {
+                    "value": {
+                      "request_id": "019ad3c2-5b7e-7c41-9a0e-3f2b8d1c4e55",
+                      "code": "CHK-7K3M9-QX2HX",
+                      "outcome": "FOUND",
+                      "checked_at": "2026-12-02T18:20:11+07:00",
+                      "slip": {
+                        "trans_ref": "50058987249089",
+                        "transferred_at": "2026-10-03T11:52:00+07:00",
+                        "transferred_at_precision": "MINUTE",
+                        "amount": {
+                          "satang": 100,
+                          "currency": "THB"
+                        },
+                        "sender": {
+                          "kind": "WALLET",
+                          "bank": null,
+                          "wallet": {
+                            "code": "TRUEMONEY",
+                            "name_th": "ทรูมันนี่ วอลเล็ท",
+                            "name_en": "TrueMoney Wallet"
+                          },
+                          "name_th": null,
+                          "name_en": null,
+                          "account": "7711",
+                          "account_masked": "087-xxx-7711"
+                        },
+                        "receiver": {
+                          "kind": "WALLET",
+                          "bank": null,
+                          "wallet": {
+                            "code": "TRUEMONEY",
+                            "name_th": "ทรูมันนี่ วอลเล็ท",
+                            "name_en": "TrueMoney Wallet"
+                          },
+                          "name_th": null,
+                          "name_en": null,
+                          "account": "9754",
+                          "account_masked": "097-xxx-9754"
+                        },
+                        "sender_note": "ค่าอาหาร"
                       }
                     }
                   },
                   "duplicate": {
                     "value": {
                       "request_id": "0192d4e2-1111-7c00-8000-000000000002",
+                      "code": "CHK-9B1DM-5PXC4",
                       "outcome": "DUPLICATE",
                       "checked_at": "2026-10-29T10:45:10+07:00",
                       "slip": {
                         "trans_ref": "630210534087",
+                        "kind": "BANK_ACCOUNT",
                         "sender_bank": {
                           "code": "KKP",
                           "bot_code": "069",
                           "name_th": "ธนาคารเกียรตินาคินภัทร",
                           "name_en": "Kiatnakin Phatra Bank"
                         },
+                        "sender_wallet": null,
                         "receiver_bank": {
                           "code": "GSB",
                           "bot_code": "030",
@@ -5235,7 +5310,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/DeliveryId"
+              "description": "The id of one delivery, as returned by the account's delivery list: dlv_ followed by 26 more characters. Those 26 may be upper or lower case; write dlv_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (ep_) all answer the same 404 DELIVERY_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของรายการส่งหนึ่งครั้ง ที่ได้จากรายการส่งของบัญชี ขึ้นต้น dlv_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน dlv_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (ep_) ตอบ 404 DELIVERY_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/DeliveryId"
+                }
+              ]
             }
           },
           {
@@ -5339,7 +5422,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/DeliveryId"
+              "description": "The id of one delivery, as returned by the account's delivery list: dlv_ followed by 26 more characters. Those 26 may be upper or lower case; write dlv_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (ep_) all answer the same 404 DELIVERY_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของรายการส่งหนึ่งครั้ง ที่ได้จากรายการส่งของบัญชี ขึ้นต้น dlv_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน dlv_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (ep_) ตอบ 404 DELIVERY_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/DeliveryId"
+                }
+              ]
             }
           },
           {
@@ -5796,7 +5887,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EndpointId"
+              "description": "The endpoint's id, as returned when you create one or list them: ep_ followed by 26 more characters. Those 26 may be upper or lower case; write ep_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (dlv_) all answer the same 404 ENDPOINT_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของ endpoint ที่ได้ตอนเพิ่มหรือตอนดูรายการ ขึ้นต้น ep_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน ep_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (dlv_) ตอบ 404 ENDPOINT_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EndpointId"
+                }
+              ]
             }
           },
           {
@@ -5898,7 +5997,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EndpointId"
+              "description": "The endpoint's id, as returned when you create one or list them: ep_ followed by 26 more characters. Those 26 may be upper or lower case; write ep_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (dlv_) all answer the same 404 ENDPOINT_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของ endpoint ที่ได้ตอนเพิ่มหรือตอนดูรายการ ขึ้นต้น ep_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน ep_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (dlv_) ตอบ 404 ENDPOINT_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EndpointId"
+                }
+              ]
             }
           },
           {
@@ -6061,7 +6168,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EndpointId"
+              "description": "The endpoint's id, as returned when you create one or list them: ep_ followed by 26 more characters. Those 26 may be upper or lower case; write ep_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (dlv_) all answer the same 404 ENDPOINT_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของ endpoint ที่ได้ตอนเพิ่มหรือตอนดูรายการ ขึ้นต้น ep_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน ep_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (dlv_) ตอบ 404 ENDPOINT_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EndpointId"
+                }
+              ]
             }
           },
           {
@@ -6158,7 +6273,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EndpointId"
+              "description": "The endpoint's id, as returned when you create one or list them: ep_ followed by 26 more characters. Those 26 may be upper or lower case; write ep_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (dlv_) all answer the same 404 ENDPOINT_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของ endpoint ที่ได้ตอนเพิ่มหรือตอนดูรายการ ขึ้นต้น ep_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน ep_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (dlv_) ตอบ 404 ENDPOINT_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EndpointId"
+                }
+              ]
             }
           },
           {
@@ -6334,7 +6457,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EndpointId"
+              "description": "The endpoint's id, as returned when you create one or list them: ep_ followed by 26 more characters. Those 26 may be upper or lower case; write ep_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (dlv_) all answer the same 404 ENDPOINT_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของ endpoint ที่ได้ตอนเพิ่มหรือตอนดูรายการ ขึ้นต้น ep_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน ep_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (dlv_) ตอบ 404 ENDPOINT_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EndpointId"
+                }
+              ]
             }
           },
           {
@@ -6500,7 +6631,15 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EndpointId"
+              "description": "The endpoint's id, as returned when you create one or list them: ep_ followed by 26 more characters. Those 26 may be upper or lower case; write ep_ as it was given. An id that does not exist, has the wrong shape, belongs to another account or belongs to something else (dlv_) all answer the same 404 ENDPOINT_NOT_FOUND, which never says which.",
+              "x-checkslip-th": {
+                "description": "id ของ endpoint ที่ได้ตอนเพิ่มหรือตอนดูรายการ ขึ้นต้น ep_ แล้วตามด้วยอีก 26 ตัว · 26 ตัวนั้นพิมพ์เล็กหรือใหญ่ก็ได้ ส่วน ep_ ใส่ตามที่ได้มา · id ที่ไม่มีอยู่ รูปไม่ถูก เป็นของบัญชีอื่น หรือเป็น id ของอย่างอื่น (dlv_) ตอบ 404 ENDPOINT_NOT_FOUND เหมือนกันหมด ไม่บอกว่าเป็นกรณีไหน"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EndpointId"
+                }
+              ]
             }
           },
           {
@@ -6912,6 +7051,10 @@
             "$ref": "#/components/schemas/Channel"
           },
           "action": {
+            "description": "The action, e.g. api_key.created. New names can appear at any time: if your code meets one it does not know, show the name as received (or group it by the part before the first dot); do not drop the row or treat it as an error. Several actions by our team are grouped under one name, for example account.restricted or account.restriction_lifted, so do not expect one name to map to one internal action.",
+            "x-checkslip-th": {
+              "description": "ชื่อการกระทำ เช่น api_key.created · ชุดนี้เพิ่มได้เรื่อย ๆ: ถ้าโค้ดของคุณเจอชื่อที่ไม่รู้จัก ให้แสดงชื่อนั้นตามที่ได้รับ (หรือจัดกลุ่มจากส่วนหน้าจุดแรก) อย่าทิ้งรายการนั้นและอย่าถือว่าเป็นข้อผิดพลาด · การกระทำของทีมงานหลายอย่างรวมอยู่ภายใต้ชื่อเดียว เช่น account.restricted หรือ account.restriction_lifted ⇒ อย่าคาดว่าชื่อหนึ่งชื่อจะตรงกับการกระทำภายในหนึ่งอย่าง"
+            },
             "type": "string",
             "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$",
             "examples": [
@@ -6974,7 +7117,10 @@
           "low",
           "threshold",
           "credits_per_year",
-          "updated_at"
+          "updated_at",
+          "last_entry_id",
+          "lots",
+          "next_expires_at"
         ],
         "properties": {
           "account_id": {
@@ -7895,6 +8041,20 @@
             "type": "string",
             "format": "uuid"
           },
+          "code": {
+            "description": "The lookup's code for people (CHK-XXXXX-XXXXX), to show and to open the lookup instead of request_id. Its last character is a check: one wrong character finds nothing and never opens a different lookup. The exceptions are I and L, read as 1, and O, read as 0 (a real code has none of those, nor U). It is null once that first lookup is past your history.",
+            "x-checkslip-th": {
+              "description": "รหัสการตรวจสำหรับคนอ่าน (CHK-XXXXX-XXXXX) ใช้แสดงและใช้เปิดดูการตรวจแทน request_id ได้ · ตัวท้ายเป็นตัวตรวจ พิมพ์ผิดหนึ่งตัวจะหาไม่เจอ ไม่เปิดรายการอื่นให้ · ยกเว้น I กับ L ที่อ่านเป็น 1 และ O ที่อ่านเป็น 0 (รหัสจริงไม่มีสามตัวนี้ และไม่มี U) · เป็น null เมื่อการตรวจครั้งแรกเลยช่วงที่ประวัติเก็บไว้แล้ว"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^CHK-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$",
+            "examples": [
+              "CHK-7K3M9-QX2HW"
+            ]
+          },
           "checked_at": {
             "type": "string",
             "format": "date-time"
@@ -8575,6 +8735,32 @@
               }
             ]
           },
+          "discount": {
+            "description": "The campaign discount already taken off the order's `amount`, fixed when the order was made. `discount.amount` is how much less than the price on sale at that time, and `discount.percent` is what share of that price it took off. Do not take it off `amount` again: `amount` is what the order asks for. Absent when the order has no discount.",
+            "x-checkslip-th": {
+              "description": "ส่วนลดแคมเปญที่หักออกจากยอดของคำสั่งซื้อ (amount) ไปแล้ว ตรึงไว้ตอนเปิดคำสั่งซื้อ · discount.amount คือจำนวนเงินที่ลดไปจากราคาที่ขายอยู่ตอนนั้น และ discount.percent คือกี่เปอร์เซ็นต์ของราคานั้น · อย่าหักออกจาก amount อีก เพราะ amount คือยอดที่คำสั่งซื้อเรียกเก็บ · ไม่มีค่านี้ = คำสั่งซื้อนี้ไม่มีส่วนลด"
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "percent",
+              "amount"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "percent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 90
+              },
+              "amount": {
+                "$ref": "#/components/schemas/Money"
+              }
+            }
+          },
           "payment_method": {
             "type": [
               "string",
@@ -8867,20 +9053,50 @@
       "Party": {
         "type": "object",
         "required": [
+          "kind",
           "bank",
+          "wallet",
           "name_th",
           "name_en",
           "account",
           "account_masked"
         ],
         "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PartyKind"
+          },
           "bank": {
-            "$ref": "#/components/schemas/Bank"
+            "description": "This side's bank. It is null when kind is WALLET, because the money is in a wallet, not at a bank, so have your code check kind before reading this field rather than assuming a bank is always there.",
+            "x-checkslip-th": {
+              "description": "ธนาคารของฝั่งนี้ · เป็น null เมื่อ kind เป็น WALLET เพราะเงินอยู่ในวอลเล็ท ไม่ได้อยู่ที่ธนาคาร ⇒ ให้โค้ดดู kind ก่อนอ่านช่องนี้ อย่าสมมติว่ามีธนาคารเสมอ"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Bank"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wallet": {
+            "description": "This side's wallet, present only when kind is WALLET. It is null for a bank account.",
+            "x-checkslip-th": {
+              "description": "วอลเล็ทของฝั่งนี้ มีเฉพาะเมื่อ kind เป็น WALLET · เป็น null สำหรับบัญชีธนาคาร"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Wallet"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name_th": {
-            "description": "The name as the bank shows it. It can be null when the bank sends no name, or when the names were erased (see names_erased). Do not let this field alone decide whether you accept a payment; check the transfer reference and the amount as well.",
+            "description": "The name in short form, shortened from the name the bank shows: the title (when there is one), the given name, and the first character of the next word, e.g. นาย สมชาย ใ. A name of one word, or a title and one word, is shown as it is. Checkslip shortens it the same way in every answer, past lookups included. It is null when the bank sends no name in that script, or when the name has been erased (names_erased), and always null when kind is WALLET, because a wallet shows no name. Never accept a payment on this field alone; compare the transfer reference and the amount too.",
             "x-checkslip-th": {
-              "description": "ชื่อตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อมา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย"
+              "description": "ชื่อแบบย่อจากชื่อที่ธนาคารแสดง คือ คำนำหน้า (ถ้ามี) ชื่อต้น และอักษรแรกของคำถัดไป เช่น นาย สมชาย ใ · ชื่อที่มีคำเดียว หรือคำนำหน้ากับอีกคำเดียว แสดงทั้งคำ ตามที่ธนาคารแสดง · Checkslip ย่อแบบเดียวกันทุกคำตอบ รวมคำตอบย้อนหลัง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อในอักษรนี้มา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased และเป็น null เสมอเมื่อ kind เป็น WALLET เพราะวอลเล็ทไม่แสดงชื่อ · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย"
             },
             "type": [
               "string",
@@ -8891,9 +9107,9 @@
             ]
           },
           "name_en": {
-            "description": "The name as the bank shows it. It can be null when the bank sends no name, or when the names were erased (see names_erased). Do not let this field alone decide whether you accept a payment; check the transfer reference and the amount as well.",
+            "description": "The name in short form, shortened from the name the bank shows: the title (when there is one), the given name, and the first character of the next word, e.g. MR. SOMCHAI J. A name of one word, or a title and one word, is shown as it is. Checkslip shortens it the same way in every answer, past lookups included. It is null when the bank sends no name in that script, or when the name has been erased (names_erased), and always null when kind is WALLET, because a wallet shows no name. Never accept a payment on this field alone; compare the transfer reference and the amount too.",
             "x-checkslip-th": {
-              "description": "ชื่อตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อมา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย"
+              "description": "ชื่อแบบย่อจากชื่อที่ธนาคารแสดง คือ คำนำหน้า (ถ้ามี) ชื่อต้น และอักษรแรกของคำถัดไป เช่น MR. SOMCHAI J · ชื่อที่มีคำเดียว หรือคำนำหน้ากับอีกคำเดียว แสดงทั้งคำ ตามที่ธนาคารแสดง · Checkslip ย่อแบบเดียวกันทุกคำตอบ รวมคำตอบย้อนหลัง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อในอักษรนี้มา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased และเป็น null เสมอเมื่อ kind เป็น WALLET เพราะวอลเล็ทไม่แสดงชื่อ · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย"
             },
             "type": [
               "string",
@@ -8904,9 +9120,9 @@
             ]
           },
           "account": {
-            "description": "The last 4 digits of the account as the bank shows them. It can be null when the bank sends no number, or when the data was erased (see names_erased). Different accounts can share the same last 4 digits, so do not use it on its own to identify an account.",
+            "description": "The last 4 digits of the account as the bank shows them. It can be null when the bank sends no number, or when the data was erased (see names_erased). When kind is WALLET, it is the last 4 digits of the wallet's phone number. Different accounts can share the same last 4 digits, so do not use it on its own to identify an account.",
             "x-checkslip-th": {
-              "description": "เลขบัญชี 4 หลักท้ายตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งเลขมา หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · 4 หลักท้ายซ้ำกันได้หลายบัญชี อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว"
+              "description": "เลขบัญชี 4 หลักท้ายตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งเลขมา หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · เมื่อ kind เป็น WALLET ช่องนี้คือ 4 หลักท้ายของเบอร์วอลเล็ท · 4 หลักท้ายซ้ำกันได้หลายบัญชี อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว"
             },
             "type": [
               "string",
@@ -8918,20 +9134,31 @@
             ]
           },
           "account_masked": {
-            "description": "The account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, or when the data was erased (see names_erased). Do not use it on its own to identify an account.",
+            "description": "The account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, or when the data was erased (see names_erased). Do not use it on its own to identify an account. When kind is WALLET, this is the wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are the ones its source shows, and we never add one. It is null when the source sends no number, or sends one that is not a 10-digit phone number, because we never guess the missing digits.",
             "x-checkslip-th": {
-              "description": "เลขบัญชีแบบปิดบางหลัก รูปแบบคงที่ตามความยาวของบัญชี คือ xxx-x-xxxxx-x สำหรับบัญชี 10 หลัก และ xxx-x-xxxxx-xxx สำหรับบัญชี 12 หลัก · หลักที่เห็นคือหลักที่ธนาคารแสดงเอง อยู่ในตำแหน่งจริงของเลขบัญชี · หลักไหนที่เห็นและเห็นกี่หลักขึ้นกับธนาคารของเจ้าของบัญชี เพราะแต่ละธนาคารปิดคนละหลัก เช่น xxx-x-x1234-x หรือ 12x-x-xx345-6 · รายการเดียวกันได้ค่าเดียวกันทุกครั้ง · เป็น null ได้เมื่อธนาคารไม่แสดงหลักใดเลย หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว"
+              "description": "เลขบัญชีแบบปิดบางหลัก รูปแบบคงที่ตามความยาวของบัญชี คือ xxx-x-xxxxx-x สำหรับบัญชี 10 หลัก และ xxx-x-xxxxx-xxx สำหรับบัญชี 12 หลัก · หลักที่เห็นคือหลักที่ธนาคารแสดงเอง อยู่ในตำแหน่งจริงของเลขบัญชี · หลักไหนที่เห็นและเห็นกี่หลักขึ้นกับธนาคารของเจ้าของบัญชี เพราะแต่ละธนาคารปิดคนละหลัก เช่น xxx-x-x1234-x หรือ 12x-x-xx345-6 · รายการเดียวกันได้ค่าเดียวกันทุกครั้ง · เป็น null ได้เมื่อธนาคารไม่แสดงหลักใดเลย หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว · เมื่อ kind เป็น WALLET ช่องนี้คือเบอร์โทรของวอลเล็ทแบบปิดบางหลัก รูปแบบ xxx-xxx-xxxx เช่น 087-xxx-7711 หลักที่เห็นคือหลักที่ต้นทางแสดง เราไม่เติมหลักเอง · เป็น null เมื่อต้นทางไม่ส่งเบอร์มา หรือส่งมาในรูปที่ไม่ใช่เบอร์ 10 หลัก เพราะเราไม่เดาหลักที่ขาด"
             },
             "type": [
               "string",
               "null"
             ],
-            "pattern": "^[0-9x]{3}-[0-9x]-[0-9x]{5}-([0-9x]|[0-9x]{3})$",
+            "pattern": "^([0-9x]{3}-[0-9x]-[0-9x]{5}-([0-9x]|[0-9x]{3})|[0-9x]{3}-[0-9x]{3}-[0-9x]{4})$",
             "examples": [
               "xxx-x-x1234-x"
             ]
           }
         }
+      },
+      "PartyKind": {
+        "description": "Where this side's money is held: BANK_ACCOUNT a bank account, WALLET a wallet. For WALLET, bank is null, wallet is set, the names are null, and account and account_masked are the wallet's phone number. We may add new words: when your code meets one it does not know, do not assume bank or wallet is set.",
+        "x-checkslip-th": {
+          "description": "เงินของฝั่งนี้อยู่ที่ไหน: BANK_ACCOUNT บัญชีธนาคาร · WALLET วอลเล็ท · ถ้าเป็น WALLET ช่อง bank เป็น null ช่อง wallet มีค่า ชื่อเป็น null และ account กับ account_masked คือเบอร์ของวอลเล็ท · เราเพิ่มคำใหม่ได้ ถ้าโค้ดคุณเจอคำที่ไม่รู้จัก อย่าสมมติว่ามี bank หรือ wallet"
+        },
+        "type": "string",
+        "enum": [
+          "BANK_ACCOUNT",
+          "WALLET"
+        ]
       },
       "Problem": {
         "type": "object",
@@ -9156,6 +9383,7 @@
         "required": [
           "kind",
           "bank",
+          "wallet",
           "name_th",
           "name_en",
           "account",
@@ -9175,10 +9403,24 @@
               }
             ]
           },
-          "name_th": {
-            "description": "The name as the bank shows it. It can be null when the bank sends no name, or when the names were erased (see names_erased). Do not let this field alone decide whether you accept a payment; check the transfer reference and the amount as well.",
+          "wallet": {
+            "description": "The receiver's wallet, present only when kind is WALLET. It is null for every other kind.",
             "x-checkslip-th": {
-              "description": "ชื่อตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อมา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย"
+              "description": "วอลเล็ทของผู้รับ มีเฉพาะเมื่อ kind เป็น WALLET · เป็น null สำหรับปลายทางแบบอื่น"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Wallet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name_th": {
+            "description": "The name in short form, shortened from the name the bank shows: the title (when there is one), the given name, and the first character of the next word, e.g. นาย สมชาย ใ. A name of one word, or a title and one word, is shown as it is. Checkslip shortens it the same way in every answer, past lookups included. It is null when the bank sends no name in that script, or when the name has been erased (names_erased), and always null when kind is WALLET, because a wallet shows no name. Never accept a payment on this field alone; compare the transfer reference and the amount too. A BILL_PAYMENT receiver's name (a biller, usually a company) is shown whole, not shortened.",
+            "x-checkslip-th": {
+              "description": "ชื่อแบบย่อจากชื่อที่ธนาคารแสดง คือ คำนำหน้า (ถ้ามี) ชื่อต้น และอักษรแรกของคำถัดไป เช่น นาย สมชาย ใ · ชื่อที่มีคำเดียว หรือคำนำหน้ากับอีกคำเดียว แสดงทั้งคำ ตามที่ธนาคารแสดง · Checkslip ย่อแบบเดียวกันทุกคำตอบ รวมคำตอบย้อนหลัง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อในอักษรนี้มา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased และเป็น null เสมอเมื่อ kind เป็น WALLET เพราะวอลเล็ทไม่แสดงชื่อ · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย · ผู้รับที่ kind เป็น BILL_PAYMENT (ผู้รับชำระบิล ส่วนมากเป็นบริษัท) แสดงชื่อเต็ม ไม่ย่อ"
             },
             "type": [
               "string",
@@ -9189,9 +9431,9 @@
             ]
           },
           "name_en": {
-            "description": "The name as the bank shows it. It can be null when the bank sends no name, or when the names were erased (see names_erased). Do not let this field alone decide whether you accept a payment; check the transfer reference and the amount as well.",
+            "description": "The name in short form, shortened from the name the bank shows: the title (when there is one), the given name, and the first character of the next word, e.g. MR. SOMCHAI J. A name of one word, or a title and one word, is shown as it is. Checkslip shortens it the same way in every answer, past lookups included. It is null when the bank sends no name in that script, or when the name has been erased (names_erased), and always null when kind is WALLET, because a wallet shows no name. Never accept a payment on this field alone; compare the transfer reference and the amount too. A BILL_PAYMENT receiver's name (a biller, usually a company) is shown whole, not shortened.",
             "x-checkslip-th": {
-              "description": "ชื่อตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อมา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย"
+              "description": "ชื่อแบบย่อจากชื่อที่ธนาคารแสดง คือ คำนำหน้า (ถ้ามี) ชื่อต้น และอักษรแรกของคำถัดไป เช่น MR. SOMCHAI J · ชื่อที่มีคำเดียว หรือคำนำหน้ากับอีกคำเดียว แสดงทั้งคำ ตามที่ธนาคารแสดง · Checkslip ย่อแบบเดียวกันทุกคำตอบ รวมคำตอบย้อนหลัง · เป็น null ได้เมื่อธนาคารไม่ส่งชื่อในอักษรนี้มา หรือเมื่อชื่อถูกลบไปแล้วตาม names_erased และเป็น null เสมอเมื่อ kind เป็น WALLET เพราะวอลเล็ทไม่แสดงชื่อ · ห้ามใช้ช่องนี้เป็นเงื่อนไขเดียวในการรับเงิน ให้เทียบเลขอ้างอิงรายการและยอดด้วย · ผู้รับที่ kind เป็น BILL_PAYMENT (ผู้รับชำระบิล ส่วนมากเป็นบริษัท) แสดงชื่อเต็ม ไม่ย่อ"
             },
             "type": [
               "string",
@@ -9202,9 +9444,9 @@
             ]
           },
           "account": {
-            "description": "The last 4 digits of the receiver's account as the bank shows them. It can be null when the bank sends no number, when kind is not BANK_ACCOUNT because the destination is not a bank account, or when the data was erased (see names_erased). Different accounts can share the same last 4 digits, so do not use it on its own to identify an account.",
+            "description": "The last 4 digits of the receiver's account as the bank shows them. It can be null when the bank sends no number, when kind is neither BANK_ACCOUNT nor WALLET because the destination is not an account, or when the data was erased (see names_erased). When kind is WALLET, it is the last 4 digits of the wallet's phone number. Different accounts can share the same last 4 digits, so do not use it on its own to identify an account.",
             "x-checkslip-th": {
-              "description": "เลขบัญชี 4 หลักท้ายของผู้รับตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งเลขมา เมื่อ kind ไม่ใช่ BANK_ACCOUNT เพราะปลายทางไม่ใช่บัญชีธนาคาร หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · 4 หลักท้ายซ้ำกันได้หลายบัญชี อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว"
+              "description": "เลขบัญชี 4 หลักท้ายของผู้รับตามที่ธนาคารแสดง · เป็น null ได้เมื่อธนาคารไม่ส่งเลขมา เมื่อ kind ไม่ใช่ทั้ง BANK_ACCOUNT และ WALLET เพราะปลายทางไม่ใช่บัญชี หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · เมื่อ kind เป็น WALLET ช่องนี้คือ 4 หลักท้ายของเบอร์วอลเล็ท · 4 หลักท้ายซ้ำกันได้หลายบัญชี อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว"
             },
             "type": [
               "string",
@@ -9216,15 +9458,15 @@
             ]
           },
           "account_masked": {
-            "description": "The account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, when kind is not BANK_ACCOUNT, or when the data was erased (see names_erased). Do not use it on its own to identify an account.",
+            "description": "The account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, when kind is neither BANK_ACCOUNT nor WALLET, or when the data was erased (see names_erased). Do not use it on its own to identify an account. When kind is WALLET, this is the wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are the ones its source shows, and we never add one. It is null when the source sends no number, or sends one that is not a 10-digit phone number, because we never guess the missing digits.",
             "x-checkslip-th": {
-              "description": "เลขบัญชีแบบปิดบางหลัก รูปแบบคงที่ตามความยาวของบัญชี คือ xxx-x-xxxxx-x สำหรับบัญชี 10 หลัก และ xxx-x-xxxxx-xxx สำหรับบัญชี 12 หลัก · หลักที่เห็นคือหลักที่ธนาคารแสดงเอง อยู่ในตำแหน่งจริงของเลขบัญชี · หลักไหนที่เห็นและเห็นกี่หลักขึ้นกับธนาคารของเจ้าของบัญชี เพราะแต่ละธนาคารปิดคนละหลัก เช่น xxx-x-x1234-x หรือ 12x-x-xx345-6 · รายการเดียวกันได้ค่าเดียวกันทุกครั้ง · เป็น null ได้เมื่อธนาคารไม่แสดงหลักใดเลย เมื่อ kind ไม่ใช่ BANK_ACCOUNT หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว"
+              "description": "เลขบัญชีแบบปิดบางหลัก รูปแบบคงที่ตามความยาวของบัญชี คือ xxx-x-xxxxx-x สำหรับบัญชี 10 หลัก และ xxx-x-xxxxx-xxx สำหรับบัญชี 12 หลัก · หลักที่เห็นคือหลักที่ธนาคารแสดงเอง อยู่ในตำแหน่งจริงของเลขบัญชี · หลักไหนที่เห็นและเห็นกี่หลักขึ้นกับธนาคารของเจ้าของบัญชี เพราะแต่ละธนาคารปิดคนละหลัก เช่น xxx-x-x1234-x หรือ 12x-x-xx345-6 · รายการเดียวกันได้ค่าเดียวกันทุกครั้ง · เป็น null ได้เมื่อธนาคารไม่แสดงหลักใดเลย เมื่อ kind ไม่ใช่ทั้ง BANK_ACCOUNT และ WALLET หรือเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · อย่าใช้เป็นตัวระบุบัญชีเพียงอย่างเดียว · เมื่อ kind เป็น WALLET ช่องนี้คือเบอร์โทรของวอลเล็ทแบบปิดบางหลัก รูปแบบ xxx-xxx-xxxx เช่น 087-xxx-7711 หลักที่เห็นคือหลักที่ต้นทางแสดง เราไม่เติมหลักเอง · เป็น null เมื่อต้นทางไม่ส่งเบอร์มา หรือส่งมาในรูปที่ไม่ใช่เบอร์ 10 หลัก เพราะเราไม่เดาหลักที่ขาด"
             },
             "type": [
               "string",
               "null"
             ],
-            "pattern": "^[0-9x]{3}-[0-9x]-[0-9x]{5}-([0-9x]|[0-9x]{3})$",
+            "pattern": "^([0-9x]{3}-[0-9x]-[0-9x]{5}-([0-9x]|[0-9x]{3})|[0-9x]{3}-[0-9x]{3}-[0-9x]{4})$",
             "examples": [
               "xxx-x-x1234-x"
             ]
@@ -9232,15 +9474,16 @@
         }
       },
       "ReceiverKind": {
-        "description": "Where the money went: BANK_ACCOUNT a bank account, BILL_PAYMENT a bill payment, NOT_BANK_ACCOUNT not a bank account. When it is not BANK_ACCOUNT, bank and account are always null, because the destination is not an account whose bank we can name. We may add new words: treat one your code does not know as not a bank account.",
+        "description": "Where the money went: BANK_ACCOUNT a bank account, BILL_PAYMENT a bill payment, NOT_BANK_ACCOUNT not a bank account, WALLET a wallet. When it is not BANK_ACCOUNT, bank is always null, because the destination is not an account whose bank we can name, and account is null too, except for WALLET, where account is the last 4 digits of the wallet's phone number. We may add new words: treat one your code does not know as not a bank account.",
         "x-checkslip-th": {
-          "description": "เงินเข้าอะไร: BANK_ACCOUNT บัญชีธนาคาร · BILL_PAYMENT จ่ายบิล · NOT_BANK_ACCOUNT ไม่ใช่บัญชีธนาคาร · ถ้าไม่ใช่ BANK_ACCOUNT ช่อง bank และ account จะเป็น null เสมอ เพราะปลายทางไม่ใช่บัญชีที่เราระบุชื่อธนาคารได้ · เราเพิ่มคำใหม่ได้ คำที่โค้ดคุณไม่รู้จักให้ถือว่าไม่ใช่บัญชีธนาคาร"
+          "description": "เงินเข้าอะไร: BANK_ACCOUNT บัญชีธนาคาร · BILL_PAYMENT จ่ายบิล · NOT_BANK_ACCOUNT ไม่ใช่บัญชีธนาคาร · WALLET วอลเล็ท · ถ้าไม่ใช่ BANK_ACCOUNT ช่อง bank จะเป็น null เสมอ เพราะปลายทางไม่ใช่บัญชีที่เราระบุชื่อธนาคารได้ และ account เป็น null ด้วย ยกเว้น WALLET ที่ account คือ 4 หลักท้ายของเบอร์วอลเล็ท · เราเพิ่มคำใหม่ได้ คำที่โค้ดคุณไม่รู้จักให้ถือว่าไม่ใช่บัญชีธนาคาร"
         },
         "type": "string",
         "enum": [
           "BANK_ACCOUNT",
           "BILL_PAYMENT",
-          "NOT_BANK_ACCOUNT"
+          "NOT_BANK_ACCOUNT",
+          "WALLET"
         ]
       },
       "RecordId": {
@@ -9314,24 +9557,29 @@
         "required": [
           "trans_ref",
           "transferred_at",
+          "transferred_at_precision",
           "amount",
           "sender",
-          "receiver"
+          "receiver",
+          "sender_note"
         ],
         "properties": {
           "trans_ref": {
             "$ref": "#/components/schemas/verify.TransRef"
           },
           "transferred_at": {
-            "description": "When the money moved, as the bank shows it, in Thai time +07:00. Use this value to compare with your order's time, not checked_at. It arrives in the full shape only; the short shape does not send it, so if your code needs the time of the transfer, leave a path for it being absent.",
+            "description": "When the money moved, as the bank shows it, in Thai time +07:00. Use this value to compare with your order's time, not checked_at. When transferred_at_precision is MINUTE, the seconds read :00 because the source gives none, so compare to the minute only. It arrives in the full shape only; the short shape does not send it, so if your code needs the time of the transfer, leave a path for it being absent.",
             "x-checkslip-th": {
-              "description": "เวลาที่เงินโอน ตามที่ธนาคารแสดง เป็นเวลาไทย +07:00 · ใช้ค่านี้เทียบกับเวลาออเดอร์ ไม่ใช่ checked_at · มาในแบบเต็มเท่านั้น แบบย่อไม่ส่งช่องนี้ ⇒ ถ้าโค้ดคุณต้องใช้เวลาโอน ให้เผื่อทางที่ไม่มีค่านี้ไว้ด้วย"
+              "description": "เวลาที่เงินโอน ตามที่ธนาคารแสดง เป็นเวลาไทย +07:00 · ใช้ค่านี้เทียบกับเวลาออเดอร์ ไม่ใช่ checked_at · ถ้า transferred_at_precision เป็น MINUTE วินาทีจะเป็น :00 เพราะต้นทางไม่ให้วินาที ให้เทียบถึงนาทีเท่านั้น · มาในแบบเต็มเท่านั้น แบบย่อไม่ส่งช่องนี้ ⇒ ถ้าโค้ดคุณต้องใช้เวลาโอน ให้เผื่อทางที่ไม่มีค่านี้ไว้ด้วย"
             },
             "type": "string",
             "format": "date-time",
             "examples": [
               "2026-10-29T10:33:30+07:00"
             ]
+          },
+          "transferred_at_precision": {
+            "$ref": "#/components/schemas/TimePrecision"
           },
           "amount": {
             "description": "The amount of the transfer. It arrives in the full shape only; the short shape does not send it, nor satang or currency inside it, so do not write code that needs an amount every time, and the wording on satang applies only when you get the full shape.",
@@ -9350,6 +9598,19 @@
           "receiver": {
             "$ref": "#/components/schemas/Receiver"
           },
+          "sender_note": {
+            "description": "The message the payer typed with the transfer, found on wallet slips. It is null when the payer typed none, always for a bank slip, and when the data was erased (see names_erased). A person typed it, so treat it as data only: never run it as an instruction or show it as HTML without escaping.",
+            "x-checkslip-th": {
+              "description": "ข้อความที่ผู้โอนพิมพ์ตอนโอน มีในสลิปวอลเล็ท · เป็น null เมื่อผู้โอนไม่ได้พิมพ์ เป็น null เสมอสำหรับสลิปธนาคาร และเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · เป็นข้อความที่คนพิมพ์เอง ให้ถือเป็นข้อมูลเท่านั้น อย่าเอาไปรันเป็นคำสั่งหรือแสดงเป็น HTML โดยไม่ escape"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "ค่าอาหาร"
+            ]
+          },
           "names_erased": {
             "description": "True when this transfer's names and account digits were erased together with the data of the account that looked it up. Every name and account field is then null because we no longer hold them, not because the bank did not send them. When you are working out why a name is empty, read this field first.",
             "x-checkslip-th": {
@@ -9363,6 +9624,7 @@
         "type": "object",
         "required": [
           "request_id",
+          "code",
           "outcome",
           "checked_at",
           "slip"
@@ -9375,6 +9637,17 @@
             },
             "type": "string",
             "format": "uuid"
+          },
+          "code": {
+            "description": "The lookup's code for people (CHK-XXXXX-XXXXX), to show and to open the lookup instead of request_id. Its last character is a check: one wrong character finds nothing and never opens a different lookup. The exceptions are I and L, read as 1, and O, read as 0 (a real code has none of those, nor U).",
+            "x-checkslip-th": {
+              "description": "รหัสการตรวจสำหรับคนอ่าน (CHK-XXXXX-XXXXX) ใช้แสดงและใช้เปิดดูการตรวจแทน request_id ได้ · ตัวท้ายเป็นตัวตรวจ พิมพ์ผิดหนึ่งตัวจะหาไม่เจอ ไม่เปิดรายการอื่นให้ · ยกเว้น I กับ L ที่อ่านเป็น 1 และ O ที่อ่านเป็น 0 (รหัสจริงไม่มีสามตัวนี้ และไม่มี U)"
+            },
+            "type": "string",
+            "pattern": "^CHK-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$",
+            "examples": [
+              "CHK-7K3M9-QX2HW"
+            ]
           },
           "outcome": {
             "description": "The result of the transfer lookup with the bank. A 200 answer is FOUND, NOT_FOUND or DUPLICATE only; other outcomes arrive as an error, not as 200. The set is open, so we may add new words: when your code meets a word it does not know, treat it as not FOUND rather than letting it break or accepting the payment.",
@@ -9398,9 +9671,9 @@
             "format": "date-time"
           },
           "slip": {
-            "description": "The transfer data, in one of two shapes, so your system must read both. The full shape has the payer's and receiver's names and the last 4 account digits, as far as the bank shows them. The short shape has only the transfer reference and the sending bank, with no names and no account numbers. Do not write code that can read the names in one shape only.",
+            "description": "The transfer data, in one of two shapes, so your system must read both. The full shape has the payer's and receiver's names and the last 4 account digits, as far as the bank shows them. The short shape has only the transfer reference and the sending bank or wallet, with no names and no account numbers. Do not write code that can read the names in one shape only.",
             "x-checkslip-th": {
-              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · แบบเต็มมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง · แบบย่อมีแค่เลขอ้างอิงรายการและธนาคารต้นทาง ไม่มีชื่อและไม่มีเลขบัญชี · อย่าเขียนโค้ดที่อ่านชื่อได้แบบเดียว"
+              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · แบบเต็มมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง · แบบย่อมีแค่เลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง ไม่มีชื่อและไม่มีเลขบัญชี · อย่าเขียนโค้ดที่อ่านชื่อได้แบบเดียว"
             },
             "oneOf": [
               {
@@ -9473,9 +9746,9 @@
             "$ref": "#/components/schemas/ClientReference"
           },
           "slip": {
-            "description": "The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the bank shows them (a field the bank does not show is null). DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE).",
+            "description": "The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the bank shows them (a field the bank does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE).",
             "x-checkslip-th": {
-              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · FOUND ได้แบบเต็ม ซึ่งมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง (ช่องที่ธนาคารไม่แสดงเป็น null) · DUPLICATE ได้แบบเต็มจากการตรวจครั้งแรก ถ้าครั้งแรกยังไม่เกิน 90 วัน ไม่งั้นได้แบบย่อ · ผลอื่นได้แบบย่อ · ไม่มีช่องนี้เมื่ออ่าน QR ไม่ได้หรือไฟล์ใช้ไม่ได้ (INVALID_QR, INVALID_FILE)"
+              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · FOUND ได้แบบเต็ม ซึ่งมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง (ช่องที่ธนาคารไม่แสดงเป็น null) · ฝั่งที่จ่ายหรือรับด้วยวอลเล็ท (kind ของฝั่งนั้นเป็น WALLET) ไม่มีธนาคารและไม่มีชื่อ แบบเต็มจึงได้ sender.bank หรือ receiver.bank กับ name_th / name_en ของฝั่งนั้นเป็น null ส่วนแบบย่อได้ sender_bank เป็น null (kind ของแบบย่อเป็นของฝั่งผู้โอน) และแบบย่อไม่มีช่องชื่ออยู่แล้ว ให้ดู kind ของฝั่งที่จะอ่านก่อนทุกครั้ง เงินที่เข้าบัญชีธนาคารยังได้ receiver.bank ตามเดิม · DUPLICATE ได้แบบเต็มจากการตรวจครั้งแรก ถ้าครั้งแรกยังไม่เกิน 90 วัน ไม่งั้นได้แบบย่อ · ผลอื่นได้แบบย่อ · ไม่มีช่องนี้เมื่ออ่าน QR ไม่ได้หรือไฟล์ใช้ไม่ได้ (INVALID_QR, INVALID_FILE)"
             },
             "oneOf": [
               {
@@ -9575,6 +9848,7 @@
         "type": "object",
         "required": [
           "request_id",
+          "code",
           "outcome",
           "checked_at",
           "channel"
@@ -9583,6 +9857,17 @@
           "request_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "code": {
+            "description": "The lookup's code for people (CHK-XXXXX-XXXXX), to show and to open the lookup instead of request_id. Its last character is a check: one wrong character finds nothing and never opens a different lookup. The exceptions are I and L, read as 1, and O, read as 0 (a real code has none of those, nor U).",
+            "x-checkslip-th": {
+              "description": "รหัสการตรวจสำหรับคนอ่าน (CHK-XXXXX-XXXXX) ใช้แสดงและใช้เปิดดูการตรวจแทน request_id ได้ · ตัวท้ายเป็นตัวตรวจ พิมพ์ผิดหนึ่งตัวจะหาไม่เจอ ไม่เปิดรายการอื่นให้ · ยกเว้น I กับ L ที่อ่านเป็น 1 และ O ที่อ่านเป็น 0 (รหัสจริงไม่มีสามตัวนี้ และไม่มี U)"
+            },
+            "type": "string",
+            "pattern": "^CHK-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$",
+            "examples": [
+              "CHK-7K3M9-QX2HW"
+            ]
           },
           "outcome": {
             "$ref": "#/components/schemas/CheckOutcome"
@@ -9839,19 +10124,49 @@
         "type": "object",
         "required": [
           "trans_ref",
-          "sender_bank"
+          "kind",
+          "sender_bank",
+          "sender_wallet"
         ],
         "properties": {
           "trans_ref": {
             "$ref": "#/components/schemas/verify.TransRef"
           },
+          "kind": {
+            "$ref": "#/components/schemas/PartyKind"
+          },
           "sender_bank": {
-            "$ref": "#/components/schemas/Bank"
+            "description": "The sending bank, as read from the QR. It is null when kind is WALLET, so read sender_wallet then. Have your code check kind before reading this field.",
+            "x-checkslip-th": {
+              "description": "ธนาคารต้นทางตามที่อ่านได้จาก QR · เป็น null เมื่อ kind เป็น WALLET ⇒ ตอนนั้นดู sender_wallet แทน · ให้โค้ดดู kind ก่อนอ่านช่องนี้"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Bank"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sender_wallet": {
+            "description": "The sending wallet, as read from the QR, present only when kind is WALLET. It is null for a bank slip.",
+            "x-checkslip-th": {
+              "description": "วอลเล็ทต้นทางตามที่อ่านได้จาก QR มีเฉพาะเมื่อ kind เป็น WALLET · เป็น null สำหรับสลิปธนาคาร"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Wallet"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "receiver_bank": {
-            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The receiving bank comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank.",
+            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The receiving bank comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet.",
             "x-checkslip-th": {
-              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ธนาคารผู้รับมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารต้นทาง"
+              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ธนาคารผู้รับมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง"
             },
             "allOf": [
               {
@@ -9860,17 +10175,17 @@
             ]
           },
           "transferred_at": {
-            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The transfer time comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank.",
+            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The transfer time comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet.",
             "x-checkslip-th": {
-              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · เวลาโอนมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารต้นทาง"
+              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · เวลาโอนมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง"
             },
             "type": "string",
             "format": "date-time"
           },
           "amount": {
-            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The amount comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank.",
+            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The amount comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet.",
             "x-checkslip-th": {
-              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ยอดเงินมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารต้นทาง"
+              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ยอดเงินมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง"
             },
             "allOf": [
               {
@@ -10011,6 +10326,17 @@
             "maxLength": 2000
           }
         }
+      },
+      "TimePrecision": {
+        "description": "How precise transferred_at is: SECOND to the second, MINUTE to the minute only. For MINUTE the source gives no seconds, so we write :00; do not compare the seconds, compare to the minute. We may add new words: treat one you do not know as MINUTE.",
+        "x-checkslip-th": {
+          "description": "ความละเอียดของ transferred_at: SECOND ละเอียดถึงวินาที · MINUTE ละเอียดแค่นาที ต้นทางไม่ให้วินาที เราจึงใส่ :00 ⇒ อย่าเทียบวินาที ให้เทียบถึงนาที · เราเพิ่มคำใหม่ได้ คำที่ไม่รู้จักให้ถือเป็น MINUTE"
+        },
+        "type": "string",
+        "enum": [
+          "SECOND",
+          "MINUTE"
+        ]
       },
       "TransRef": {
         "type": "string",
@@ -10203,9 +10529,9 @@
             "type": "string"
           },
           "reason": {
-            "description": "Why this lookup has not settled whether a matching transfer exists; only on UNAVAILABLE. NOT_SEEN means the banking system does not show this transfer at the time of the lookup. SOURCE_DOWN means no usable answer from the banking system. If the field is missing, or carries a value you do not know, handle it like SOURCE_DOWN. Retry-After differs by reason.",
+            "description": "Why this lookup has not settled whether a matching transfer exists; only on UNAVAILABLE. NOT_SEEN means the banking system does not show this transfer at the time of the lookup. SOURCE_DOWN means no usable answer from the banking system. If the field is missing, or carries a value you do not know, handle it like SOURCE_DOWN. Retry-After differs by reason, and for NOT_SEEN by sending bank.",
             "x-checkslip-th": {
-              "description": "เหตุที่ครั้งนี้ยังไม่ได้ผลว่าพบรายการหรือไม่ มีเฉพาะผล UNAVAILABLE · NOT_SEEN = ระบบธนาคารไม่แสดงรายการนี้ ณ เวลาที่ถาม · SOURCE_DOWN = ยังไม่ได้คำตอบที่ใช้ได้จากระบบธนาคาร · ถ้าไม่มีฟิลด์นี้ หรือเจอค่าที่ไม่รู้จัก ให้ทำแบบเดียวกับ SOURCE_DOWN · เวลาใน Retry-After ต่างกันตามเหตุ"
+              "description": "เหตุที่ครั้งนี้ยังไม่ได้ผลว่าพบรายการหรือไม่ มีเฉพาะผล UNAVAILABLE · NOT_SEEN = ระบบธนาคารไม่แสดงรายการนี้ ณ เวลาที่ถาม · SOURCE_DOWN = ยังไม่ได้คำตอบที่ใช้ได้จากระบบธนาคาร · ถ้าไม่มีฟิลด์นี้ หรือเจอค่าที่ไม่รู้จัก ให้ทำแบบเดียวกับ SOURCE_DOWN · เวลาใน Retry-After ต่างกันตามเหตุ และของ NOT_SEEN ต่างกันตามธนาคารผู้โอน"
             },
             "type": "string",
             "pattern": "^[A-Z][A-Z0-9_]*$"
@@ -10250,6 +10576,57 @@
         "examples": [
           "630210534087"
         ]
+      },
+      "Wallet": {
+        "description": "The wallet on the slip, in place of a bank when kind is WALLET. Today it is only TRUEMONEY.",
+        "x-checkslip-th": {
+          "description": "วอลเล็ทที่อยู่บนสลิป ใช้แทนธนาคารเมื่อ kind เป็น WALLET · วันนี้มีแค่ TRUEMONEY"
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name_th",
+          "name_en"
+        ],
+        "properties": {
+          "code": {
+            "description": "Checkslip's own code for the wallet, for example TRUEMONEY. It is not a bank code and not a bot_code. Use this value as the key when you need to record which wallet it was.",
+            "x-checkslip-th": {
+              "description": "รหัสวอลเล็ทของ Checkslip เช่น TRUEMONEY · ไม่ใช่รหัสธนาคาร และไม่ใช่ bot_code · ใช้ค่านี้เป็นกุญแจเมื่อต้องเก็บว่าเป็นวอลเล็ทไหน"
+            },
+            "type": "string",
+            "pattern": "^[A-Z]{2,20}$",
+            "examples": [
+              "TRUEMONEY"
+            ]
+          },
+          "name_th": {
+            "description": "The wallet's name in Thai. It can be null when we have no Thai name for that wallet; today that does not happen, because the only wallet supported is TRUEMONEY and it has both names. If you get null, show code instead.",
+            "x-checkslip-th": {
+              "description": "ชื่อวอลเล็ทภาษาไทย · เป็น null ได้เมื่อเราไม่มีชื่อภาษาไทยของวอลเล็ทนั้น ซึ่งตอนนี้ไม่เกิด เพราะวอลเล็ทเดียวที่รองรับคือ TRUEMONEY และมีชื่อครบ ⇒ ถ้าเจอ null ให้แสดง code แทน"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "ทรูมันนี่ วอลเล็ท"
+            ]
+          },
+          "name_en": {
+            "description": "The wallet's name in English. It can be null when we have no English name for that wallet; today that does not happen, because the only wallet supported is TRUEMONEY and it has both names. If you get null, show code instead.",
+            "x-checkslip-th": {
+              "description": "ชื่อวอลเล็ทภาษาอังกฤษ · เป็น null ได้เมื่อเราไม่มีชื่อภาษาอังกฤษของวอลเล็ทนั้น ซึ่งตอนนี้ไม่เกิด เพราะวอลเล็ทเดียวที่รองรับคือ TRUEMONEY และมีชื่อครบ ⇒ ถ้าเจอ null ให้แสดง code แทน"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TrueMoney Wallet"
+            ]
+          }
+        }
       },
       "webhook.Money": {
         "type": "object",
@@ -10392,24 +10769,29 @@
         "required": [
           "trans_ref",
           "transferred_at",
+          "transferred_at_precision",
           "amount",
           "sender",
-          "receiver"
+          "receiver",
+          "sender_note"
         ],
         "properties": {
           "trans_ref": {
             "$ref": "#/components/schemas/webhook.TransRef"
           },
           "transferred_at": {
-            "description": "When the money moved, as the bank shows it, in Thai time +07:00. Use this value to compare with your order's time, not checked_at. It arrives in the full shape only; the short shape does not send it, so if your code needs the time of the transfer, leave a path for it being absent.",
+            "description": "When the money moved, as the bank shows it, in Thai time +07:00. Use this value to compare with your order's time, not checked_at. When transferred_at_precision is MINUTE, the seconds read :00 because the source gives none, so compare to the minute only. It arrives in the full shape only; the short shape does not send it, so if your code needs the time of the transfer, leave a path for it being absent.",
             "x-checkslip-th": {
-              "description": "เวลาที่เงินโอน ตามที่ธนาคารแสดง เป็นเวลาไทย +07:00 · ใช้ค่านี้เทียบกับเวลาออเดอร์ ไม่ใช่ checked_at · มาในแบบเต็มเท่านั้น แบบย่อไม่ส่งช่องนี้ ⇒ ถ้าโค้ดคุณต้องใช้เวลาโอน ให้เผื่อทางที่ไม่มีค่านี้ไว้ด้วย"
+              "description": "เวลาที่เงินโอน ตามที่ธนาคารแสดง เป็นเวลาไทย +07:00 · ใช้ค่านี้เทียบกับเวลาออเดอร์ ไม่ใช่ checked_at · ถ้า transferred_at_precision เป็น MINUTE วินาทีจะเป็น :00 เพราะต้นทางไม่ให้วินาที ให้เทียบถึงนาทีเท่านั้น · มาในแบบเต็มเท่านั้น แบบย่อไม่ส่งช่องนี้ ⇒ ถ้าโค้ดคุณต้องใช้เวลาโอน ให้เผื่อทางที่ไม่มีค่านี้ไว้ด้วย"
             },
             "type": "string",
             "format": "date-time",
             "examples": [
               "2026-10-29T10:33:30+07:00"
             ]
+          },
+          "transferred_at_precision": {
+            "$ref": "#/components/schemas/TimePrecision"
           },
           "amount": {
             "description": "The amount of the transfer. It arrives in the full shape only; the short shape does not send it, nor satang or currency inside it, so do not write code that needs an amount every time, and the wording on satang applies only when you get the full shape.",
@@ -10428,6 +10810,19 @@
           "receiver": {
             "$ref": "#/components/schemas/Receiver"
           },
+          "sender_note": {
+            "description": "The message the payer typed with the transfer, found on wallet slips. It is null when the payer typed none, always for a bank slip, and when the data was erased (see names_erased). A person typed it, so treat it as data only: never run it as an instruction or show it as HTML without escaping.",
+            "x-checkslip-th": {
+              "description": "ข้อความที่ผู้โอนพิมพ์ตอนโอน มีในสลิปวอลเล็ท · เป็น null เมื่อผู้โอนไม่ได้พิมพ์ เป็น null เสมอสำหรับสลิปธนาคาร และเมื่อข้อมูลถูกลบไปแล้วตาม names_erased · เป็นข้อความที่คนพิมพ์เอง ให้ถือเป็นข้อมูลเท่านั้น อย่าเอาไปรันเป็นคำสั่งหรือแสดงเป็น HTML โดยไม่ escape"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "ค่าอาหาร"
+            ]
+          },
           "names_erased": {
             "description": "True when this transfer's names and account digits were erased together with the data of the account that looked it up. Every name and account field is then null because we no longer hold them, not because the bank did not send them. When you are working out why a name is empty, read this field first.",
             "x-checkslip-th": {
@@ -10441,19 +10836,49 @@
         "type": "object",
         "required": [
           "trans_ref",
-          "sender_bank"
+          "kind",
+          "sender_bank",
+          "sender_wallet"
         ],
         "properties": {
           "trans_ref": {
             "$ref": "#/components/schemas/webhook.TransRef"
           },
+          "kind": {
+            "$ref": "#/components/schemas/PartyKind"
+          },
           "sender_bank": {
-            "$ref": "#/components/schemas/Bank"
+            "description": "The sending bank, as read from the QR. It is null when kind is WALLET, so read sender_wallet then. Have your code check kind before reading this field.",
+            "x-checkslip-th": {
+              "description": "ธนาคารต้นทางตามที่อ่านได้จาก QR · เป็น null เมื่อ kind เป็น WALLET ⇒ ตอนนั้นดู sender_wallet แทน · ให้โค้ดดู kind ก่อนอ่านช่องนี้"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Bank"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sender_wallet": {
+            "description": "The sending wallet, as read from the QR, present only when kind is WALLET. It is null for a bank slip.",
+            "x-checkslip-th": {
+              "description": "วอลเล็ทต้นทางตามที่อ่านได้จาก QR มีเฉพาะเมื่อ kind เป็น WALLET · เป็น null สำหรับสลิปธนาคาร"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Wallet"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "receiver_bank": {
-            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The receiving bank comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank.",
+            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The receiving bank comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet.",
             "x-checkslip-th": {
-              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ธนาคารผู้รับมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารต้นทาง"
+              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ธนาคารผู้รับมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง"
             },
             "allOf": [
               {
@@ -10462,17 +10887,17 @@
             ]
           },
           "transferred_at": {
-            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The transfer time comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank.",
+            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The transfer time comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet.",
             "x-checkslip-th": {
-              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · เวลาโอนมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารต้นทาง"
+              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · เวลาโอนมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง"
             },
             "type": "string",
             "format": "date-time"
           },
           "amount": {
-            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The amount comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank.",
+            "description": "The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The amount comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet.",
             "x-checkslip-th": {
-              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ยอดเงินมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารต้นทาง"
+              "description": "แบบย่อไม่ส่งช่องนี้ และไม่มีผลไหนส่งช่องนี้ในแบบย่อ รวมถึงช่องย่อยข้างในมันด้วย ⇒ อย่าเขียนโค้ดที่รอค่านี้จากแบบย่อ · ยอดเงินมากับ slip แบบเต็ม ซึ่งมากับผล พบรายการ เท่านั้น · สคีมายังประกาศช่องนี้ไว้เพื่อให้เพิ่มได้ภายหลังโดยไม่ทำให้ชนิดข้อมูลที่คุณประกาศไว้พัง · แบบย่อคือสิ่งที่อ่านได้จาก QR เท่านั้น คือเลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง"
             },
             "allOf": [
               {
