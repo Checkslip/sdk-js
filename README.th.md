@@ -278,7 +278,7 @@ await checkslip.usage.get({ from: "2026-11-01", to: "2026-11-30" });
 await checkslip.banks.list(); // ธนาคารที่รองรับ
 await checkslip.slips.get(requestId); // ผลการดึงข้อมูลครั้งก่อน
 await checkslip.slips.counts({ from, to, bucket: "DAY" });
-await checkslip.slips.exports.create({ columns: ["request_id", "outcome", "slip.trans_ref"] });
+await checkslip.slips.exports.create({ columns: ["request_id", "outcome", "slip.trans_ref"] }); // ยังไม่เปิด: API ยังไม่รับคำขอนี้ เรียกแล้วจะได้ข้อผิดพลาด
 await checkslip.audit.events.list(); // ประวัติการใช้งานบัญชี
 await checkslip.audit.requests.list({ trans_ref }); // ประวัติคำขอ
 await checkslip.audit.exports.create({ from_day, to_day });

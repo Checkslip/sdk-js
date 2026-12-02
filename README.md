@@ -285,7 +285,7 @@ await checkslip.usage.get({ from: "2026-11-01", to: "2026-11-30" });
 await checkslip.banks.list(); // supported banks
 await checkslip.slips.get(requestId); // one past lookup
 await checkslip.slips.counts({ from, to, bucket: "DAY" });
-await checkslip.slips.exports.create({ columns: ["request_id", "outcome", "slip.trans_ref"] });
+await checkslip.slips.exports.create({ columns: ["request_id", "outcome", "slip.trans_ref"] }); // Not available yet: the API does not accept this request, so calling it returns an error.
 await checkslip.audit.events.list(); // account activity, one page
 for await (const event of checkslip.audit.events.listAll()) {
   /* every page */
