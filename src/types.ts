@@ -50,9 +50,9 @@ export type ResponseOf<K extends keyof operations> = operations[K]["responses"] 
 export type Problem = Schemas["Problem"] & {
   /**
    * Why this lookup has not settled whether a matching transfer exists; only
-   * on `UNAVAILABLE`. `NOT_SEEN` means the banking system does not show this
+   * on `UNAVAILABLE`. `NOT_SEEN` means that, for a bank slip, the bank does not show this
    * transfer at the time of the lookup. `SOURCE_DOWN` means no usable answer
-   * from the banking system. If the field is missing, or carries a value you
+   * from the source. If the field is missing, or carries a value you
    * do not know, handle it like `SOURCE_DOWN`. `Retry-After` differs by
    * reason.
    */
@@ -74,15 +74,26 @@ export type UnavailableReason = "NOT_SEEN" | "SOURCE_DOWN";
 
 // Slips
 
-/** Result of a lookup: the outcome and what the bank returned. */
+/** Result of a lookup: the outcome and what the source returned. */
 export type SlipCheck = Schemas["SlipCheck"];
 /** One past lookup, as returned by `slips.list()` and `slips.get()`. */
 export type SlipCheckRecord = Schemas["SlipCheckRecord"];
-/** Transfer data the bank returned. Present in full when the outcome is FOUND. */
+/** Transfer data the source returned. Present in full when the outcome is FOUND. */
 export type Slip = Schemas["Slip"];
 /** Shorter slip data for outcomes other than FOUND. */
 export type SlipSummary = Schemas["SlipSummary"];
-/** Outcome of a lookup in `SlipCheck`. */
+/**
+ * Outcome of a lookup in `SlipCheck`.
+ *
+ * The set is open: the API can add a value here later. Treat a value your code
+ * does not know as not FOUND; it does not say the transfer happened. Test for
+ * "FOUND", because a test written against "NOT_FOUND" lets a new value count
+ * as a payment.
+ *
+ *     if (check.outcome === "FOUND") {
+ *       // the source showed the transfer
+ *     }
+ */
 export type LookupOutcome = Schemas["SlipCheck"]["outcome"];
 /** Every outcome a stored lookup can have. */
 export type CheckOutcome = Schemas["CheckOutcome"];

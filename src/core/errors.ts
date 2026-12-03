@@ -98,7 +98,7 @@ export class ServerError extends CheckslipError {}
  * 503: the API is up but temporarily cannot serve the request. Retry after a
  * pause.
  *
- * A lookup the banking system does not settle arrives here with code
+ * When the source does not settle a lookup, it arrives here with code
  * `UNAVAILABLE`, and uses no credit. {@link ServiceUnavailableError.reason}
  * says why, and {@link ServiceUnavailableError.retryAfter} how long the API
  * asked us to wait.
@@ -106,9 +106,10 @@ export class ServerError extends CheckslipError {}
 export class ServiceUnavailableError extends CheckslipError {
   /**
    * Why a lookup has not settled whether a matching transfer exists; sent
-   * with `UNAVAILABLE` only. `NOT_SEEN` means the banking system does not
-   * show this transfer at the time of the lookup. `SOURCE_DOWN` means no
-   * usable answer from the banking system. `undefined` when the API sent no
+   * with `UNAVAILABLE` only. `NOT_SEEN` means that,
+   * for a bank slip, the bank does not show this transfer at the time of the
+   * lookup. `SOURCE_DOWN` means no
+   * usable answer from the source. `undefined` when the API sent no
    * reason, which is what an `UNAVAILABLE` from a failure of ours looks like;
    * handle that, and a value you do not know, like `SOURCE_DOWN`.
    */
