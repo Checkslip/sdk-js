@@ -52,7 +52,7 @@ export type Problem = Schemas["Problem"] & {
    * Why this lookup has not settled whether a matching transfer exists; only
    * on `UNAVAILABLE`. `NOT_SEEN` means the banking system does not show this
    * transfer at the time of the lookup. `SOURCE_DOWN` means no usable answer
-   * from the banking system. If the field is missing, or carries a value you
+   * from the source. If the field is missing, or carries a value you
    * do not know, handle it like `SOURCE_DOWN`. `Retry-After` differs by
    * reason.
    */
