@@ -10,13 +10,17 @@ include breaking changes; they are listed under "Changed".
 
 ### Features
 
-* read the supported wallets from the banks list ([1e4ae3a](https://github.com/Checkslip/sdk-js/commit/1e4ae3a605e4a4089c9a68c30f164ae5219afa70))
 * read the supported wallets from the banks list ([d28b75a](https://github.com/Checkslip/sdk-js/commit/d28b75a9032f5f487cd41be6633f477d17be222e))
 
 
 ### Bug Fixes
 
 * say what account and account_masked each return ([68faa47](https://github.com/Checkslip/sdk-js/commit/68faa470ec7579b59135daccfe192a288452776e))
+
+
+### Documentation
+
+* when `kind` is `WALLET`, `account_masked` is the wallet's phone number with digits hidden, for example 087-xxx-7711, not an account number, so do not label it to your users as one
 
 ## [0.10.0](https://github.com/Checkslip/sdk-js/compare/v0.9.0...v0.10.0) (2026-12-03)
 
