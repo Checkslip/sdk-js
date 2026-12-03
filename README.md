@@ -2,7 +2,7 @@
 
 [ภาษาไทย](./README.th.md)
 
-The official JavaScript and TypeScript client for the [Checkslip API](https://checkslip.com/docs).
+The official JavaScript and TypeScript client for the [Checkslip API](https://checkslip.com/en/docs).
 
 Checkslip looks up Thai transfer slips. You send the text of the QR code on a slip, or a photo of the slip, and Checkslip returns what the source holds for that transfer: amount, time, sender and receiver, as far as it shows them. Whether to accept the payment is your decision, made against your own order.
 
@@ -336,8 +336,8 @@ Response and parameter types are generated from the [OpenAPI document](https://c
 
 ## Links
 
-- Documentation: https://checkslip.com/docs
-- API reference: https://checkslip.com/docs/reference
+- Documentation: https://checkslip.com/en/docs
+- API reference: https://checkslip.com/en/docs/reference
 - Error codes: https://checkslip.com/en/docs/errors
 - Changelog: [CHANGELOG.md](./CHANGELOG.md)
 - Security issues: [SECURITY.md](./SECURITY.md)
