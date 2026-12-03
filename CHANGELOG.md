@@ -24,7 +24,7 @@ include breaking changes; they are listed under "Changed".
 * give the lookup one Thai name, and both reasons for a 503 ([c044313](https://github.com/Checkslip/sdk-js/commit/c04431300589c8d7b9d0eccecbfdcbf6a05e4d2b))
 * name both reasons a lookup can answer 503 ([b168233](https://github.com/Checkslip/sdk-js/commit/b1682330c244adaaf4089e0839c927126dd2e3dc))
 * narrow the first bank instead of asserting it is there ([35bf5a7](https://github.com/Checkslip/sdk-js/commit/35bf5a755bd8f0cff5d17aa60b2b84c431238007))
-* one Thai name for a lookup, superseding above ([ab6505b](https://github.com/Checkslip/sdk-js/commit/ab6505bf0185a5a6906e15809bd2f24c26d34bef))
+* use the API's own Thai word for a lookup in the Thai docs ([ab6505b](https://github.com/Checkslip/sdk-js/commit/ab6505bf0185a5a6906e15809bd2f24c26d34bef))
 * say an unknown outcome is not a payment, and name the source ([399f762](https://github.com/Checkslip/sdk-js/commit/399f762e0e32dc98e0cdb2cd742a3d832d97fe88))
 * say the source in the docs, and finish the 503 reason list ([c013452](https://github.com/Checkslip/sdk-js/commit/c0134525ebf6e915937be9710482d887081f457b))
 * say the source in the masked-account line ([0b6710d](https://github.com/Checkslip/sdk-js/commit/0b6710db376e1544b010dc5caf2a43faa36a7974))
