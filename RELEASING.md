@@ -42,6 +42,28 @@ footer a major one. Before 1.0.0 a breaking change bumps the minor.
 - A `release` environment gates the publish job, so a release can require a
   review before it goes out.
 
+## The npm page lags this repository, on purpose
+
+`package.json`'s `description` and `keywords` were approved on 3 December 2026
+(checkslip/proofreader `h-mx6w9kr167146a`, pm GO `h-mx6waur1060db1`). The text
+now names the source that issued the slip, and `wallet` was added to the
+keywords because wallet slips have been accepted since 2 December and someone
+searching for that word could not find this package at all.
+
+**npm shows the metadata of the last published version, so the npm page keeps
+the previous wording — a bank-only phrase — until the next release goes out.**
+That gap is expected and is not a thing to repair: pm ruled that no release is
+cut for wording alone, and the two sibling SDKs carried the same change out
+earlier because they had a release due the same day (Rust 0.15.0 and PHP
+0.11.1, 3 December).
+
+Whoever cuts the next release closes this out: once it is published, open
+<https://www.npmjs.com/package/@checkslip/sdk>, confirm the page shows the new
+description and lists `wallet`, and report it. Then delete this section — it
+exists only to carry its own unlock condition, so that the one place where the
+old text is still visible to a customer is not something anyone has to keep in
+their head.
+
 ## If something goes wrong
 
 A published version cannot be replaced. Fix forward: land the fix on `main` and
