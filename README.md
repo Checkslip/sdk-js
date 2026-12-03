@@ -75,11 +75,11 @@ const check = await checkslip.slips.lookup({ image: form.get("slip") as File });
 
 `outcome` on a lookup is one of:
 
-| Outcome     | Meaning                                                                                                                                                                                                                               | Credit used |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `FOUND`     | The source returned the transfer. Details are in `slip`.                                                                                                                                                                              | 1           |
-| `NOT_FOUND` | No transfer matching this slip at the time of the lookup.                                                                                                                                                                             | 0           |
-| `DUPLICATE` | This account already looked this transfer up and found it, within the time we keep transfer references · `duplicate_of` points to the check that found it                                                                             | 0           |
+| Outcome     | Meaning                                                                                                                                                                                                                                                                  | Credit used |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `FOUND`     | The source returned the transfer. Details are in `slip`.                                                                                                                                                                                                                 | 1           |
+| `NOT_FOUND` | No transfer matching this slip at the time of the lookup.                                                                                                                                                                                                                | 0           |
+| `DUPLICATE` | This account already looked this transfer up and found it, within the time we keep transfer references · `duplicate_of` points to the check that found it                                                                                                                | 0           |
 | `PENDING`   | Not in use yet. A lookup is answered in one call, so when the source does not show the transfer, or does not give a usable answer, the API answers with a 503 `UNAVAILABLE` error and does not look again. The value stays in the type, so existing code still compiles. | 0           |
 
 These are normal results, so the SDK returns them instead of throwing. Problems with the request itself, such as an unreadable QR code, come back as errors (see below). The full list is at [checkslip.com/docs/outcomes](https://checkslip.com/en/docs/outcomes).
@@ -145,10 +145,10 @@ Every error code and what to do about it: [checkslip.com/docs/errors](https://ch
 
 A lookup the source does not settle throws `ServiceUnavailableError` with `code` `"UNAVAILABLE"`, and uses no credit. `reason` says why, and `retryAfter` is the wait the API asked for.
 
-| `reason`        | What it means                                                                                                        | `retryAfter` |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `reason`        | What it means                                                                                                               | `retryAfter` |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | `"NOT_SEEN"`    | For a bank slip, the bank does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s         |
-| `"SOURCE_DOWN"` | No usable answer from the source.                                                                                    | 30 s         |
+| `"SOURCE_DOWN"` | No usable answer from the source.                                                                                           | 30 s         |
 
 ```ts
 import { ServiceUnavailableError } from "@checkslip/sdk";
