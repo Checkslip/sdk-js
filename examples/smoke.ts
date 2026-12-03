@@ -46,8 +46,9 @@ const client = new Checkslip({ apiKey });
 
 await step("banks", async () => {
   const banks = await client.banks.list();
-  if (banks.length === 0) throw new Error("the list is empty");
-  return `${banks.length} banks, first ${banks[0]!.code}`;
+  const first = banks[0];
+  if (!first) throw new Error("the list is empty");
+  return `${banks.length} banks, first ${first.code}`;
 });
 
 // A QR payload the API cannot read. It is refused before any bank is asked, so
