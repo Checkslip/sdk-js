@@ -150,7 +150,9 @@ export type ExportColumn = Schemas["ExportColumn"];
 
 /** A bank Checkslip can look up transfers with. */
 export type SupportedBank = Schemas["SupportedBank"];
-/** Response of `banks.list()`. */
+/** A wallet Checkslip can look up transfers with. */
+export type SupportedWallet = Schemas["SupportedWallet"];
+/** Response of `banks.list()`, which also carries the supported wallets. */
 export type SupportedBankList = Schemas["SupportedBankList"];
 
 // Billing
