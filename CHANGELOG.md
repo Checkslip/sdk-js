@@ -5,6 +5,36 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.10.0](https://github.com/Checkslip/sdk-js/compare/v0.9.0...v0.10.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* EventTypeInfo.description_en is required, so code that builds an EventTypeInfo value by hand, as a test fixture does, no longer compiles: TS2741, "Property 'description_en' is missing". Measured in a project that installed the package from npm pack, not in this repo. The counter-probe is what makes that mean something: a function that READS an EventTypeInfo, which is what the SDK's methods hand back, compiles unchanged in the same project.
+
+### Features
+
+* check the vendored spec against the document customers are served ([75b2543](https://github.com/Checkslip/sdk-js/commit/75b2543f983380e236ba52b3f36c92ae5eaaf817))
+* refresh the vendored document for the 3 Dec contract fixes ([a0348dd](https://github.com/Checkslip/sdk-js/commit/a0348dd92dfce364e435a1143733a8b0cce37fdf))
+* refresh the vendored document for the 3 Dec deploy ([da56795](https://github.com/Checkslip/sdk-js/commit/da56795989bfd141e14342ccaff62e4c7163fe88))
+
+
+### Bug Fixes
+
+* give the lookup one Thai name, and both reasons for a 503 ([c044313](https://github.com/Checkslip/sdk-js/commit/c04431300589c8d7b9d0eccecbfdcbf6a05e4d2b))
+* name both reasons a lookup can answer 503 ([b168233](https://github.com/Checkslip/sdk-js/commit/b1682330c244adaaf4089e0839c927126dd2e3dc))
+* narrow the first bank instead of asserting it is there ([35bf5a7](https://github.com/Checkslip/sdk-js/commit/35bf5a755bd8f0cff5d17aa60b2b84c431238007))
+* use the API's own Thai word for a lookup in the Thai docs ([ab6505b](https://github.com/Checkslip/sdk-js/commit/ab6505bf0185a5a6906e15809bd2f24c26d34bef))
+* say an unknown outcome is not a payment, and name the source ([399f762](https://github.com/Checkslip/sdk-js/commit/399f762e0e32dc98e0cdb2cd742a3d832d97fe88))
+* say the source in the docs, and finish the 503 reason list ([c013452](https://github.com/Checkslip/sdk-js/commit/c0134525ebf6e915937be9710482d887081f457b))
+* say the source in the masked-account line ([0b6710d](https://github.com/Checkslip/sdk-js/commit/0b6710db376e1544b010dc5caf2a43faa36a7974))
+* say the source in the package description, and list wallet ([d07857a](https://github.com/Checkslip/sdk-js/commit/d07857a5753717e8570ef3c25f426f7d9473cd4e))
+* say the source in the Thai rows the English pass missed ([abb1cb4](https://github.com/Checkslip/sdk-js/commit/abb1cb40e008f12086ad3abe5193a6af59896ef8))
+* say the source wherever a wallet can answer, in both languages ([d694338](https://github.com/Checkslip/sdk-js/commit/d694338217fd37026b66327a896f64b2274777d2))
+* say the source, not the bank, where a wallet can answer ([60f17d0](https://github.com/Checkslip/sdk-js/commit/60f17d0bded3fe1110bfccb448f96ff391d93a86))
+* scope the NOT_SEEN wording to a bank slip ([8942bb3](https://github.com/Checkslip/sdk-js/commit/8942bb31389174c13a59f15e863d944beeb4cf51))
+* send each README to the docs in its own language ([8e6e967](https://github.com/Checkslip/sdk-js/commit/8e6e967154c7c4eb5f3560a23df3d7d713bba848))
+
 ## [0.9.0](https://github.com/Checkslip/sdk-js/compare/v0.8.2...v0.9.0) (2026-12-02)
 
 
