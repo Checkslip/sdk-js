@@ -313,6 +313,34 @@ describe("envelope unwrapping", () => {
     expect(banks[0]?.code).toBe("KKP");
   });
 
+  // The wallets the banks list carries, in both shapes the SDK can meet: the
+  // field present, and the field absent. Absent is not hypothetical — the
+  // route answered without it until the deploy that added it — and it has to
+  // read as no wallets rather than as an error.
+  it("reads the wallets apart from the banks", async () => {
+    const bank = { code: "KKP", bot_code: "069", name_th: "a", name_en: "b" };
+    const wallet = {
+      code: "TRUEMONEY",
+      name_th: "ทรูมันนี่ วอลเล็ท",
+      name_en: "TrueMoney Wallet",
+      supported_since: "2026-12-02",
+      lookback_days: null,
+    };
+    const { checkslip } = client([json({ items: [bank], wallets: [wallet] })]);
+    const wallets = await checkslip.banks.wallets();
+    expect(wallets).toHaveLength(1);
+    expect(wallets[0]?.code).toBe("TRUEMONEY");
+    expect(wallets[0]?.name_en).toBe("TrueMoney Wallet");
+    // null means nobody has measured it, which is not zero days.
+    expect(wallets[0]?.lookback_days).toBeNull();
+  });
+
+  it("reads a banks answer without the wallets field as no wallets", async () => {
+    const bank = { code: "KKP", bot_code: "069", name_th: "a", name_en: "b" };
+    const { checkslip } = client([json({ items: [bank] })]);
+    await expect(checkslip.banks.wallets()).resolves.toEqual([]);
+  });
+
   it("unwraps the event types", async () => {
     const { checkslip } = client([json({ items: [{ type: "slip.checked" }] })]);
     await expect(checkslip.webhooks.eventTypes.list()).resolves.toHaveLength(1);
@@ -338,7 +366,10 @@ describe("envelope unwrapping", () => {
 
 describe("naming parity across the four SDKs", () => {
   // Every canonical resource.method, spelled the JavaScript way. 39 API
-  // operations + 9 listAll iterators + the local webhooks.verify = 49.
+  // operations + 9 listAll iterators + the local webhooks.verify +
+  // banks.wallets = 50. banks.wallets is a second reading of one of those
+  // operations rather than a fortieth: GET /api/banks answers with the banks
+  // and the wallets, and each method hands back one of the two lists.
   // Audit checkpoints, chain checks and signing keys left the customer API on
   // 9 Nov 2026, so they are not here.
   const CANONICAL = [
@@ -351,6 +382,7 @@ describe("naming parity across the four SDKs", () => {
     "slips.exports.get",
     "slips.exports.downloadPart",
     "banks.list",
+    "banks.wallets",
     "billing.balance.get",
     "billing.info.get",
     "billing.info.update",
@@ -404,8 +436,8 @@ describe("naming parity across the four SDKs", () => {
       );
   }
 
-  it("has 49 canonical names, one per table row plus the iterators", () => {
-    expect(new Set(CANONICAL).size).toBe(49);
+  it("has 50 canonical names, one per table row plus the iterators", () => {
+    expect(new Set(CANONICAL).size).toBe(50);
   });
 
   it.each(CANONICAL)("exposes %s", (path) => {
