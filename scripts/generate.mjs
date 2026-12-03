@@ -89,6 +89,24 @@ const MUST_STAY_OPEN = {
   // added later and a caller had no value to match on until the next release.
   // The document now declares it the way free_reason is declared.
   Endpoint: ["disabled_reason"],
+  // Added 3 Dec 2026. The document had declared these closed while all four
+  // SDKs already carried a raw-string escape for them, so the generated types
+  // were the only place in the four that contradicted the promise. The deploy
+  // that day opened all eleven at once, and registering them here is what makes
+  // a future narrowing fail the build instead of closing a type quietly.
+  Party: ["kind"],
+  SlipSummary: ["kind"],
+  Receiver: ["kind"],
+  Slip: ["transferred_at_precision"],
+  SlipCheck: ["outcome"],
+  SlipCheckRecordBase: ["outcome"],
+  SlipCheckedData: ["outcome"],
+  AuditEventRecord: ["channel"],
+  ApiRequestRecord: ["channel"],
+  // The webhook payload reuses verify's schemas under its own names, so these
+  // are separate entries that can drift apart from the two above.
+  "webhook.Slip": ["transferred_at_precision"],
+  "webhook.SlipSummary": ["kind"],
 };
 
 /** True when the schema accepts a plain string somewhere in its shape. */

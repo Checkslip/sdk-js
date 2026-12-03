@@ -116,7 +116,7 @@ export interface paths {
         };
         /**
          * List API requests
-         * @description Requests this account sent, by API key and in the web app, newest first. Each row has its request_id, route, http_status, outcome_code and the api_key_id used. Pass trans_ref or qr_sha256 to see whether a slip was sent before. Defaults to the last 24 hours; at most 31 days per call. Use next_cursor for the next page; there is no total. Uses no credit. Needs an API key with audit:read, or the web app sign-in. Records hold no names, phone numbers, emails or full account numbers. The caller IP: each row has the network range (/24 or /48) and a value that shows whether requests came from the same address (client_ip_prefix, client_ip_hmac). The full IP address of each request is kept separately for 90 days to protect against attacks and fraud, and is not shown here.
+         * @description Requests this account sent, by API key and in the web app, newest first. Each row has its request_id, route, http_status, outcome_code and the api_key_id used. Pass trans_ref or qr_sha256 to see whether a slip was sent before. Defaults to the last 24 hours; at most 31 days per call. Use next_cursor for the next page; there is no total. Uses no credit. Needs an API key with audit:read, or the web app sign-in. Records hold no names, phone numbers, emails or full account numbers. The caller IP: each row has the network range (/24 or /48) and a value that shows whether requests came from the same address (client_ip_prefix, client_ip_hmac). The full IP address of each request is kept in the system usage logs for 90 days to protect against attacks and fraud, and is not shown here.
          */
         get: operations["listApiRequests"];
         put?: never;
@@ -481,8 +481,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Look up a transfer with the bank
-         * @description Send the QR text read from the slip, or the slip image, and we look up the transfer in the banking system and return that data. We return what the bank has; the decision to accept the payment is yours, against your own order. The result is in outcome, e.g. FOUND, NOT_FOUND, DUPLICATE (PENDING is not in use yet: today you get UNAVAILABLE instead). One credit is used only when outcome is FOUND. We never store the slip image, only the QR text. Images up to 10 MB and 50 megapixels, JPEG, PNG or WebP only (HEIC, GIF and PDF get 422 invalid-file, no credit). Always send an Idempotency-Key; a retry with the same value returns the same result and never charges twice. Needs an API key with slip:lookup.
+         * Look up a transfer with the source that issued the slip
+         * @description Send the QR text read from the slip, or the slip image, and we look up the transfer with its source (the bank or wallet that issued the slip) and return that data. We return what the source has; the decision to accept the payment is yours, against your own order. The result is in outcome, e.g. FOUND, NOT_FOUND, DUPLICATE (PENDING is not in use yet: today you get UNAVAILABLE instead). One credit is used only when outcome is FOUND. We never store the slip image, only the QR text. Images up to 10 MB and 50 megapixels, JPEG, PNG or WebP only (HEIC, GIF and PDF get 422 invalid-file, no credit). Always send an Idempotency-Key; a retry with the same value returns the same result and never charges twice. Needs an API key with slip:lookup.
          */
         post: operations["lookupSlip"];
         delete?: never;
@@ -692,7 +692,7 @@ export interface paths {
         };
         /**
          * List event types
-         * @description Lists every message type (event type) we can send to your system, such as slip.checked, sent when a transfer lookup with the bank finishes. subscribable false means you cannot subscribe to it yourself, such as webhook.test, which is sent only when you ask for a test message. Use the values in type as event_types when you create or update an endpoint. Needs an API key with webhook:read.
+         * @description Lists every message type (event type) we can send to your system, such as slip.checked, sent when a transfer lookup with the source finishes. subscribable false means you cannot subscribe to it yourself, such as webhook.test, which is sent only when you ask for a test message. Use the values in type as event_types when you create or update an endpoint. Needs an API key with webhook:read.
          */
         get: operations["listEventTypes"];
         put?: never;
@@ -712,7 +712,7 @@ export interface components {
         ApiKeyId: string;
         ApiRequestRecord: {
             api_key_id?: components["schemas"]["ApiKeyId"] | null;
-            channel: components["schemas"]["Channel"] | null;
+            channel: components["schemas"]["Channel"] | string | null;
             client_ip_hmac?: string;
             client_ip_prefix?: string;
             fingerprint?: components["schemas"]["Fingerprint"] | null;
@@ -738,7 +738,6 @@ export interface components {
              */
             action: string;
             actor: {
-                /** Format: uuid */
                 id?: string | null;
                 /** Format: uuid */
                 on_behalf_of_user_id?: string | null;
@@ -748,7 +747,7 @@ export interface components {
             before?: Record<string, never> | null;
             /** @enum {string} */
             category: "MONEY" | "ACCESS" | "DATA_CHANGE" | "SENSITIVE_READ" | "SECURITY";
-            channel: components["schemas"]["Channel"];
+            channel: components["schemas"]["Channel"] | string;
             event_id: components["schemas"]["RecordId"];
             /** Format: date-time */
             occurred_at: string;
@@ -770,7 +769,7 @@ export interface components {
              * @description The account this balance belongs to.
              */
             account_id: string;
-            /** @description All the credits the account has now, the sum of credits_left over every lot in `lots`. A slip lookup (looking up the transfer's data with the bank) uses 1 credit only when a matching transfer is found. */
+            /** @description All the credits the account has now, the sum of credits_left over every lot in `lots`. A slip lookup (looking up the transfer's data with the source) uses 1 credit only when a matching transfer is found. */
             credits: number;
             /** @description About how many credits this account would use in a year at its recent pace. null means there has not been enough recent use to tell. */
             credits_per_year: number | null;
@@ -1036,7 +1035,8 @@ export interface components {
         };
         EndpointCreate: {
             description?: string;
-            event_types: components["schemas"]["EventType"][];
+            /** @description The message types to receive. Only types that GET /api/webhooks/event-types lists with subscribable true are accepted. webhook.test cannot be subscribed to: it is sent only when you ask for a test message. A type that cannot be subscribed to gets 422 UNKNOWN_EVENT_TYPE. */
+            event_types: components["schemas"]["SubscribableEventType"][];
             /** Format: uri */
             url: string;
         };
@@ -1046,7 +1046,8 @@ export interface components {
         EndpointUpdate: {
             description?: string | null;
             enabled?: boolean;
-            event_types?: components["schemas"]["EventType"][];
+            /** @description The message types to receive. Only types that GET /api/webhooks/event-types lists with subscribable true are accepted. webhook.test cannot be subscribed to: it is sent only when you ask for a test message. A type that cannot be subscribed to gets 422 UNKNOWN_EVENT_TYPE. */
+            event_types?: components["schemas"]["SubscribableEventType"][];
             /** Format: uri */
             url?: string;
         };
@@ -1056,7 +1057,10 @@ export interface components {
         /** @enum {string} */
         EventType: "slip.checked" | "webhook.test";
         EventTypeInfo: {
+            /** @description A description of this type, in Thai. The English one is in description_en. */
             description: string;
+            /** @description The same description as description, in English. */
+            description_en: string;
             subscribable: boolean;
             type: components["schemas"]["EventType"];
         };
@@ -1081,7 +1085,6 @@ export interface components {
         /** @enum {string} */
         ExportColumn: "request_id" | "outcome" | "status" | "checked_at" | "channel" | "api_key_id" | "client_reference" | "duplicate_of.request_id" | "charge_confirmed" | "charged" | "free_reason" | "slip.trans_ref" | "slip.transferred_at" | "slip.amount.satang" | "slip.amount.currency" | "slip.sender.bank.code" | "slip.sender.bank.bot_code" | "slip.sender.name_th" | "slip.sender.name_en" | "slip.sender.account" | "slip.receiver.bank.code" | "slip.receiver.bank.bot_code" | "slip.receiver.name_th" | "slip.receiver.name_en" | "slip.receiver.account";
         ExportCreator: {
-            /** Format: uuid */
             id?: string | null;
             type: components["schemas"]["ActorType"];
         };
@@ -1185,9 +1188,14 @@ export interface components {
             credits: number;
             /** @description The campaign discount already taken off the order's `amount`, fixed when the order was made. `discount.amount` is how much less than the price on sale at that time, and `discount.percent` is what share of that price it took off. Do not take it off `amount` again: `amount` is what the order asks for. Absent when the order has no discount. */
             discount?: {
+                /** @description How much less the order asks because of this discount, VAT included when the order has VAT. The price after the discount is rounded down to whole baht, so this can be slightly more than `percent` of the price. It is already taken off the order's `amount`; do not take it off again. */
                 amount: components["schemas"]["Money"];
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description The id of the campaign discount this order used. Orders that used the same discount carry the same id.
+                 */
                 id: string;
+                /** @description The percent taken off the price on sale when the order was made. */
                 percent: number;
             };
             /** Format: uuid */
@@ -1266,18 +1274,18 @@ export interface components {
         };
         Party: {
             /**
-             * @description The last 4 digits of the account as the bank shows them. It can be null when the bank sends no number, or when the data was erased (see names_erased). When kind is WALLET, it is the last 4 digits of the wallet's phone number. Different accounts can share the same last 4 digits, so do not use it on its own to identify an account.
+             * @description When kind is BANK_ACCOUNT, this is the last 4 digits of the account as the bank shows them; it can be null when the bank sends no number. When kind is WALLET, it is the last 4 digits of the wallet's phone number; it can be null when the source sends no number. For any other kind (a word your code does not know), do not read it as an account number or a phone number. It can also be null when the data was erased (see names_erased). Different accounts can share the same last 4 digits, so do not use it on its own to identify an account. When kind is WALLET these digits are the last 4 of a phone number, not of an account number, so do not label them to your users as an account number.
              * @example 0439
              */
             account: string | null;
             /**
-             * @description The account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, or when the data was erased (see names_erased). Do not use it on its own to identify an account. When kind is WALLET, this is the wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are the ones its source shows, and we never add one. It is null when the source sends no number, or sends one that is not a 10-digit phone number, because we never guess the missing digits.
+             * @description When kind is BANK_ACCOUNT, this is the account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, or when the data was erased (see names_erased). Do not use it on its own to identify an account. When kind is WALLET, this is the wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are the ones its source shows, and we never add one. It is null when the source sends no number, or sends one that is not a 10-digit phone number, because we never guess the missing digits. For any other kind (a word your code does not know), do not read it as an account number or a phone number.
              * @example xxx-x-x1234-x
              */
             account_masked: string | null;
             /** @description This side's bank. It is null when kind is WALLET, because the money is in a wallet, not at a bank, so have your code check kind before reading this field rather than assuming a bank is always there. */
             bank: components["schemas"]["Bank"] | null;
-            kind: components["schemas"]["PartyKind"];
+            kind: components["schemas"]["PartyKind"] | string;
             /**
              * @description The name in short form, shortened from the name the bank shows: the title (when there is one), the given name, and the first character of the next word, e.g. MR. SOMCHAI J. A name of one word, or a title and one word, is shown as it is. Checkslip shortens it the same way in every answer, past lookups included. It is null when the bank sends no name in that script, or when the name has been erased (names_erased), and always null when kind is WALLET, because a wallet shows no name. Never accept a payment on this field alone; compare the transfer reference and the amount too.
              * @example MR. SOMCHAI J
@@ -1354,17 +1362,17 @@ export interface components {
         };
         Receiver: {
             /**
-             * @description The last 4 digits of the receiver's account as the bank shows them. It can be null when the bank sends no number, when kind is neither BANK_ACCOUNT nor WALLET because the destination is not an account, or when the data was erased (see names_erased). When kind is WALLET, it is the last 4 digits of the wallet's phone number. Different accounts can share the same last 4 digits, so do not use it on its own to identify an account.
+             * @description When kind is BANK_ACCOUNT, this is the last 4 digits of the receiver's account as the bank shows them; it can be null when the bank sends no number. When kind is WALLET, it is the last 4 digits of the wallet's phone number; it can be null when the source sends no number. For any other kind (BILL_PAYMENT, NOT_BANK_ACCOUNT, or a word your code does not know) it is always null, because the destination is not an account. It can also be null when the data was erased (see names_erased). Different accounts can share the same last 4 digits, so do not use it on its own to identify an account. When kind is WALLET these digits are the last 4 of a phone number, not of an account number, so do not label them to your users as an account number.
              * @example 0439
              */
             account: string | null;
             /**
-             * @description The account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, when kind is neither BANK_ACCOUNT nor WALLET, or when the data was erased (see names_erased). Do not use it on its own to identify an account. When kind is WALLET, this is the wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are the ones its source shows, and we never add one. It is null when the source sends no number, or sends one that is not a 10-digit phone number, because we never guess the missing digits.
+             * @description When kind is BANK_ACCOUNT, this is the account number with most digits hidden, in a fixed shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the bank itself shows, in their real places in the account number. Which digits, and how many, depends on the account holder's bank, because each bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same value. It can be null when the bank shows no digit, or when the data was erased (see names_erased). Do not use it on its own to identify an account. When kind is WALLET, this is the wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are the ones its source shows, and we never add one. It is null when the source sends no number, or sends one that is not a 10-digit phone number, because we never guess the missing digits. For any other kind (BILL_PAYMENT, NOT_BANK_ACCOUNT, or a word your code does not know) it is always null.
              * @example xxx-x-x1234-x
              */
             account_masked: string | null;
             bank: components["schemas"]["Bank"] | null;
-            kind: components["schemas"]["ReceiverKind"];
+            kind: components["schemas"]["ReceiverKind"] | string;
             /**
              * @description The name in short form, shortened from the name the bank shows: the title (when there is one), the given name, and the first character of the next word, e.g. MR. SOMCHAI J. A name of one word, or a title and one word, is shown as it is. Checkslip shortens it the same way in every answer, past lookups included. It is null when the bank sends no name in that script, or when the name has been erased (names_erased), and always null when kind is WALLET, because a wallet shows no name. Never accept a payment on this field alone; compare the transfer reference and the amount too. A BILL_PAYMENT receiver's name (a biller, usually a company) is shown whole, not shortened.
              * @example TEST S
@@ -1379,7 +1387,7 @@ export interface components {
             wallet: components["schemas"]["Wallet"] | null;
         };
         /**
-         * @description Where the money went: BANK_ACCOUNT a bank account, BILL_PAYMENT a bill payment, NOT_BANK_ACCOUNT not a bank account, WALLET a wallet. When it is not BANK_ACCOUNT, bank is always null, because the destination is not an account whose bank we can name, and account is null too, except for WALLET, where account is the last 4 digits of the wallet's phone number. We may add new words: treat one your code does not know as not a bank account.
+         * @description Where the money went: BANK_ACCOUNT a bank account, BILL_PAYMENT a bill payment, NOT_BANK_ACCOUNT not a bank account, and the answer does not say what it is, WALLET a wallet. When it is not BANK_ACCOUNT, bank is always null, because the destination is not an account whose bank we can name, and account and account_masked are null too, except for WALLET, where they carry the wallet's phone number (its last 4 digits / masked). We may add new words: treat one your code does not know as not a bank account.
          * @enum {string}
          */
         ReceiverKind: "BANK_ACCOUNT" | "BILL_PAYMENT" | "NOT_BANK_ACCOUNT" | "WALLET";
@@ -1424,12 +1432,12 @@ export interface components {
              * @example 2026-10-29T10:33:30+07:00
              */
             transferred_at: string;
-            transferred_at_precision: components["schemas"]["TimePrecision"];
+            transferred_at_precision: components["schemas"]["TimePrecision"] | string;
         };
         SlipCheck: {
             /**
              * Format: date-time
-             * @description When we asked the bank this time. It is not transferred_at, which is when the money moved. When you match an order by time, use transferred_at, not this value.
+             * @description When we asked the source this time. It is not transferred_at, which is when the money moved. When you match an order by time, use transferred_at, not this value.
              */
             checked_at: string;
             client_reference?: components["schemas"]["ClientReference"];
@@ -1439,11 +1447,8 @@ export interface components {
              */
             code: string;
             duplicate_of?: components["schemas"]["DuplicateOf"];
-            /**
-             * @description The result of the transfer lookup with the bank. A 200 answer is FOUND, NOT_FOUND or DUPLICATE only; other outcomes arrive as an error, not as 200. The set is open, so we may add new words: when your code meets a word it does not know, treat it as not FOUND rather than letting it break or accepting the payment.
-             * @enum {string}
-             */
-            outcome: "FOUND" | "NOT_FOUND" | "DUPLICATE" | "PENDING";
+            /** @description The result of the transfer lookup with the source. A 200 answer is FOUND, NOT_FOUND or DUPLICATE only; other outcomes arrive as an error, not as 200. The set is open, so we may add new words: when your code meets a word it does not know, treat it as not FOUND rather than letting it break or accepting the payment. */
+            outcome: ("FOUND" | "NOT_FOUND" | "DUPLICATE" | "PENDING") | string;
             /**
              * Format: uuid
              * @description The id of this lookup. Use it with GET /api/slips/{request_id} to read the same result again, and when you contact our team. It identifies one lookup, not a transfer; the value that identifies a transfer is trans_ref.
@@ -1465,8 +1470,8 @@ export interface components {
             checked_at: string;
             client_reference: components["schemas"]["ClientReference"];
             duplicate_of?: components["schemas"]["DuplicateOf"];
-            /** @description The result of the transfer lookup with the bank, with the same values and meanings as outcome in GET /api/slips/{request_id}. This message carries the final result of that lookup, and today it is never PENDING, which is not in use yet. */
-            outcome: components["schemas"]["CheckOutcome"];
+            /** @description The result of the transfer lookup with the source, with the same values and meanings as outcome in GET /api/slips/{request_id}. This message carries the final result of that lookup, and today it is never PENDING, which is not in use yet. */
+            outcome: components["schemas"]["CheckOutcome"] | string;
             /**
              * Format: uuid
              * @description The id of this lookup, the same request_id you got when you asked for it. Use it with GET /api/slips/{request_id} to read the same result. One lookup gives one message per endpoint, so the same request_id again is the same message sent again.
@@ -1474,7 +1479,7 @@ export interface components {
             request_id: string;
             /** @description Always false today, because PENDING is not in use yet. The field stays so code that reads it does not break. */
             resolved_after_pending: boolean;
-            /** @description The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the bank shows them (a field the bank does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE). */
+            /** @description The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the source shows them (a field the source does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE). A message first sent before 4 Dec 2026 may lack sender.account_masked and receiver.account_masked when it is sent again (a resend is the same message, byte for byte), so read those two fields only when they are present. */
             slip?: components["schemas"]["webhook.Slip"] | components["schemas"]["webhook.SlipSummary"];
         };
         SlipCheckedMessage: components["schemas"]["MessageEnvelope"] & {
@@ -1504,7 +1509,7 @@ export interface components {
              */
             code: string;
             duplicate_of?: components["schemas"]["DuplicateOf"];
-            outcome: components["schemas"]["CheckOutcome"];
+            outcome: components["schemas"]["CheckOutcome"] | string;
             /** Format: uuid */
             request_id: string;
             slip?: components["schemas"]["Slip"] | components["schemas"]["SlipSummary"];
@@ -1548,7 +1553,9 @@ export interface components {
             rows?: number | null;
             /** @enum {string} */
             state: "QUEUED" | "RUNNING" | "READY" | "FAILED" | "EXPIRED";
+            /** @description true when the set you asked for passed 100,000,000 rows and the job stopped there, so the files you get are not the whole set. It always comes with truncated_after and continue_cursor: send continue_cursor as the cursor of your next export request, with the same filters, to get the rest. */
             truncated?: boolean;
+            /** @description The last row written to the files (rows go newest first), so everything older than this row is not in them yet. Show on screen where this export stops, so whoever uses it knows there is more to come. */
             truncated_after?: {
                 /** Format: date-time */
                 checked_at: string;
@@ -1559,7 +1566,7 @@ export interface components {
         SlipSummary: {
             /** @description The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The amount comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet. */
             amount?: components["schemas"]["verify.Money"];
-            kind: components["schemas"]["PartyKind"];
+            kind: components["schemas"]["PartyKind"] | string;
             /** @description The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The receiving bank comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet. */
             receiver_bank?: components["schemas"]["Bank"];
             /** @description The sending bank, as read from the QR. It is null when kind is WALLET, so read sender_wallet then. Have your code check kind before reading this field. */
@@ -1573,6 +1580,7 @@ export interface components {
              */
             transferred_at?: string;
         };
+        SubscribableEventType: "slip.checked" | string;
         SupportedBank: {
             /** @example 069 */
             bot_code: string;
@@ -1668,7 +1676,7 @@ export interface components {
                 pointer: string;
             }[];
             instance: string;
-            /** @description Why this lookup has not settled whether a matching transfer exists; only on UNAVAILABLE. NOT_SEEN means the banking system does not show this transfer at the time of the lookup. SOURCE_DOWN means no usable answer from the banking system. If the field is missing, or carries a value you do not know, handle it like SOURCE_DOWN. Retry-After differs by reason, and for NOT_SEEN by sending bank. */
+            /** @description Why this lookup has not settled whether a matching transfer exists; only on UNAVAILABLE. NOT_SEEN means that, for a bank slip, the bank does not show this transfer at the time of the lookup. SOURCE_DOWN means no usable answer from the source. If the field is missing, or carries a value you do not know, handle it like SOURCE_DOWN. Retry-After differs by reason, and for NOT_SEEN by sending bank. */
             reason?: string;
             status: number;
             title: string;
@@ -1748,12 +1756,12 @@ export interface components {
              * @example 2026-10-29T10:33:30+07:00
              */
             transferred_at: string;
-            transferred_at_precision: components["schemas"]["TimePrecision"];
+            transferred_at_precision: components["schemas"]["TimePrecision"] | string;
         };
         "webhook.SlipSummary": {
             /** @description The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The amount comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet. */
             amount?: components["schemas"]["webhook.Money"];
-            kind: components["schemas"]["PartyKind"];
+            kind: components["schemas"]["PartyKind"] | string;
             /** @description The short shape does not send this field, and no outcome sends it in the short shape, including the fields inside it, so do not write code that waits for it there. The receiving bank comes with the full slip, which only a found transfer returns. The schema still declares this field so it can be added later without breaking the types you have declared. The short shape is only what can be read from the QR: the transfer reference and the sending bank or wallet. */
             receiver_bank?: components["schemas"]["Bank"];
             /** @description The sending bank, as read from the QR. It is null when kind is WALLET, so read sender_wallet then. Have your code check kind before reading this field. */
@@ -3798,6 +3806,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
+                q?: string;
             };
             header?: {
                 traceparent?: string;
