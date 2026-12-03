@@ -147,7 +147,7 @@ A lookup the source does not settle throws `ServiceUnavailableError` with `code`
 
 | `reason`        | What it means                                                                                                        | `retryAfter` |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `"NOT_SEEN"`    | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s         |
+| `"NOT_SEEN"`    | For a bank slip, the bank does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s         |
 | `"SOURCE_DOWN"` | No usable answer from the source.                                                                                    | 30 s         |
 
 ```ts
