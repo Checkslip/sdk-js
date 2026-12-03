@@ -156,7 +156,7 @@ export interface paths {
         };
         /**
          * List supported banks
-         * @description The banks whose transfers we can look up, and how many days back. No API key needed. The list changes only when a bank is added.
+         * @description The banks whose transfers we can look up, and how many days back, with the supported wallets listed apart in wallets. No API key needed. The list changes only when a bank or a wallet is added.
          */
         get: operations["listSupportedBanks"];
         put?: never;
@@ -1602,6 +1602,26 @@ export interface components {
         };
         SupportedBankList: {
             items: components["schemas"]["SupportedBank"][];
+            /** @description The wallets whose transfers we can look up, listed apart from the banks in items. For a wallet, only slips of a transfer from one wallet to another are looked up; a wallet slip of any other kind answers INVALID_QR. */
+            wallets?: components["schemas"]["SupportedWallet"][];
+        };
+        SupportedWallet: {
+            /** @example TRUEMONEY */
+            code: string;
+            /**
+             * @description How many days back a slip of this wallet can be looked up is not measured yet, so this value is null. Do not show it as a number of days; show that it is not measured yet. A slip of any age can be sent, and credits are used only when a transfer is found.
+             * @example null
+             */
+            lookback_days: number | null;
+            /** @example TrueMoney Wallet */
+            name_en: string;
+            /** @example ทรูมันนี่ วอลเล็ท */
+            name_th: string;
+            /**
+             * Format: date
+             * @example 2026-12-02
+             */
+            supported_since: string;
         };
         TestMessage: components["schemas"]["MessageEnvelope"] & {
             data?: {

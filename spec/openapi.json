@@ -1360,10 +1360,10 @@
       "get": {
         "operationId": "listSupportedBanks",
         "summary": "List supported banks",
-        "description": "The banks whose transfers we can look up, and how many days back. No API key needed. The list changes only when a bank is added.",
+        "description": "The banks whose transfers we can look up, and how many days back, with the supported wallets listed apart in wallets. No API key needed. The list changes only when a bank or a wallet is added.",
         "x-checkslip-th": {
           "summary": "ดูธนาคารที่รองรับ",
-          "description": "แสดงธนาคารที่เราดึงข้อมูลรายการโอนได้ และดูย้อนหลังได้กี่วัน · เรียกได้โดยไม่ต้องใช้ API key · รายการนี้เปลี่ยนเมื่อเพิ่มธนาคารเท่านั้น"
+          "description": "แสดงธนาคารที่เราดึงข้อมูลรายการโอนได้ และดูย้อนหลังได้กี่วัน พร้อมวอลเล็ทที่รองรับแยกไว้ใน wallets · เรียกได้โดยไม่ต้องใช้ API key · รายการนี้เปลี่ยนเมื่อเพิ่มธนาคารหรือวอลเล็ทเท่านั้น"
         },
         "x-docs": "https://checkslip.com/en/docs/list-supported-banks",
         "tags": [
@@ -10411,6 +10411,68 @@
             "items": {
               "$ref": "#/components/schemas/SupportedBank"
             }
+          },
+          "wallets": {
+            "description": "The wallets whose transfers we can look up, listed apart from the banks in items. For a wallet, only slips of a transfer from one wallet to another are looked up; a wallet slip of any other kind answers INVALID_QR.",
+            "x-checkslip-th": {
+              "description": "วอลเล็ทที่เราดึงข้อมูลรายการโอนได้ แยกจากรายชื่อธนาคารใน items · รับเฉพาะสลิปที่ผู้โอนและผู้รับเป็นวอลเล็ททั้งคู่ · สลิปวอลเล็ทแบบอื่นตอบ INVALID_QR"
+            },
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportedWallet"
+            }
+          }
+        }
+      },
+      "SupportedWallet": {
+        "type": "object",
+        "required": [
+          "code",
+          "name_th",
+          "name_en",
+          "supported_since",
+          "lookback_days"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,20}$",
+            "examples": [
+              "TRUEMONEY"
+            ]
+          },
+          "name_th": {
+            "type": "string",
+            "examples": [
+              "ทรูมันนี่ วอลเล็ท"
+            ]
+          },
+          "name_en": {
+            "type": "string",
+            "examples": [
+              "TrueMoney Wallet"
+            ]
+          },
+          "supported_since": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-12-02"
+            ]
+          },
+          "lookback_days": {
+            "description": "How many days back a slip of this wallet can be looked up is not measured yet, so this value is null. Do not show it as a number of days; show that it is not measured yet. A slip of any age can be sent, and credits are used only when a transfer is found.",
+            "x-checkslip-th": {
+              "description": "ยังไม่ได้วัดว่าสลิปของวอลเล็ทนี้ตรวจย้อนหลังได้กี่วัน ค่านี้จึงเป็น null · อย่าแสดงเป็นจำนวนวัน ให้แสดงว่า ยังไม่ได้วัด · สลิปทุกอายุส่งมาตรวจได้ และหักเครดิตเฉพาะเมื่อพบรายการ"
+            },
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "examples": [
+              null
+            ]
           }
         }
       },
