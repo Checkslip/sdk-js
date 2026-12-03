@@ -5,6 +5,23 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.11.0](https://github.com/Checkslip/sdk-js/compare/v0.10.0...v0.11.0) (2026-12-03)
+
+
+### Features
+
+* read the supported wallets from the banks list ([d28b75a](https://github.com/Checkslip/sdk-js/commit/d28b75a9032f5f487cd41be6633f477d17be222e))
+
+
+### Bug Fixes
+
+* say what account and account_masked each return ([68faa47](https://github.com/Checkslip/sdk-js/commit/68faa470ec7579b59135daccfe192a288452776e))
+
+
+### Documentation
+
+* when `kind` is `WALLET`, `account_masked` is the wallet's phone number with digits hidden, for example 087-xxx-7711, not an account number, so do not label it to your users as one
+
 ## [0.10.0](https://github.com/Checkslip/sdk-js/compare/v0.9.0...v0.10.0) (2026-12-03)
 
 
