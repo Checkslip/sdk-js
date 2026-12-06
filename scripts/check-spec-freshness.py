@@ -52,6 +52,25 @@ def ref_name(ref, strict):
     return name if strict else name.rsplit('.', 1)[-1]
 
 
+def string_facets(node):
+    """ขอบของชนิดสตริงที่เทียบได้: pattern + ความยาว · คืน None ถ้าไม่มีเลย
+
+    pm h-mxc294872fc404 สั่งรวม minLength/maxLength เข้ามาด้วย เหตุผลเดียวกับ pattern:
+    มันคือขอบของชนิดที่ลูกค้าเขียนโค้ดตาม · และต้องรวมเป็นก้อนเดียว ไม่ใช่คืนแต่ pattern
+    เพราะ pattern ที่เหมือนกันจะกลบความยาวที่ต่างกัน (เคส "pattern เท่ากัน แต่ maxLength ต่าง")
+    """
+    bits = []
+    pat = node.get('pattern')
+    if isinstance(pat, str):
+        bits.append('pattern:' + pat)
+    for key in ('minLength', 'maxLength'):
+        v = node.get(key)
+        # bool เป็น subclass ของ int ⇒ กันไว้ ไม่ให้ True กลายเป็น 1
+        if isinstance(v, int) and not isinstance(v, bool):
+            bits.append(f'{key}:{v}')
+    return 'str[' + ','.join(bits) + ']' if bits else None
+
+
 def shape(node, strict):
     """ชนิดของรูป · strict=True เติม "ชี้ไป schema ไหน" เข้าไปด้วย
 
@@ -79,8 +98,12 @@ def shape(node, strict):
                     kinds.append('ref:' + ref_name(b['$ref'], strict))
                 elif b.get('type') == 'null' or (isinstance(b.get('type'), list) and 'null' in b.get('type')):
                     kinds.append('null')
-                elif 'pattern' in b:
-                    kinds.append('open-string')
+                elif string_facets(b) is not None:
+                    # กิ่งก็เทียบตัวเต็ม ด้วยเหตุผลเดียวกับตัว schema เอง: 'open-string'
+                    # บอกแค่ว่า "กิ่งนี้เป็นสตริงมี pattern" ⇒ pattern ที่เปลี่ยนข้างใน anyOf
+                    # ยังมองไม่เห็น ซึ่งคือรูเดียวกันที่ต่ำลงมาหนึ่งชั้น · วัดแล้วว่าไม่เพิ่ม
+                    # รายการเลยบนของจริง (96 schema สด + 79 บรรทัด pattern ในสัญญา)
+                    kinds.append(string_facets(b))
                 elif 'enum' in b:
                     kinds.append('enum')
                 else:
@@ -93,6 +116,25 @@ def shape(node, strict):
             # ApiRequestRecord.channel เพิ่มจาก 2 เป็น 3 คำ ซึ่ง "รูป" เหมือนกันเดิม ⇒ ตัวเดิมมองไม่เห็น
             return 'enum:' + ','.join(sorted(str(m) for m in members))
         return 'enum'
+    # 🔴 pattern + ความยาว เทียบตัวเต็ม ไม่ใช่แค่ "มี pattern อยู่": TransRef ของ 0.85.0 กว้างจาก
+    # ^[A-Za-z0-9]+$ เป็น ^[A-Za-z0-9][A-Za-z0-9-]{0,63}$ (UOB เขียนชนิดต่อท้ายหลังขีด)
+    # ⇒ สองอันนี้เคยได้ 'plain' เท่ากัน ด่านจึงบอกว่า "ไม่ต่าง" ทั้งที่ลูกค้าที่อ่านสำเนาเก่า
+    # จะเขียน regex ที่ปฏิเสธ ref ของ UOB ทุกใบ · ใบคุม --self-test ถือเคสนี้ไว้
+    #
+    # ปลอดภัยกับขา (ข) ด้วย เพราะ pattern เป็นของที่ตัวสร้างส่งผ่านตรง ๆ ไม่ได้แปลงรูป
+    # (วัดแล้ว: เอกสารสดที่เสิร์ฟอยู่ยังคง pattern ของทั้ง TransRef และ PackageList
+    # .recommended_code ไว้ตรงตัว) ⇒ ไม่เข้าข่าย "ของที่ clean() ตัดทิ้งแล้วเทียบไม่ได้"
+    #
+    # 🔴 เทียบ "ตัวอักษรตรงกันเป๊ะ" ไม่ได้ normalize regex — และนั่นถูกต้องคนละเหตุผลในสองขา:
+    #   ขา (ก) สองฝั่งออกจาก **ตัวสร้างเดียวกัน** ⇒ สะกดเหมือนกันแน่ ⇒ ต่าง = ของต่างจริง
+    #   ขา (ข) ฝั่งหนึ่งเป็น YAML ที่คนเขียน ⇒ `^[A-Za-z0-9]+$` กับ `^[0-9A-Za-z]+$`
+    #          มีความหมายเท่ากันแต่สะกดต่าง อาจขึ้น ⚠️ โดยไม่ใช่ของเสีย · รับได้เพราะขา (ข)
+    #          เป็นคำเตือนไม่ใช่สีแดง · และเอกสารสดวันนี้ใช้ทั้งสองสะกดอยู่จริง
+    #          (TransRef=^[A-Za-z0-9]+$ · verify.TransRef=^[0-9A-Za-z]+$)
+    # ⇒ ห้าม normalize: การทำให้ regex สองอันที่ต่างกัน "ดูเท่ากัน" คือการซ่อนของจริง
+    facets = string_facets(node)
+    if facets is not None:
+        return facets
     return 'plain'
 
 
@@ -308,6 +350,95 @@ def refs_in(node, depth: int = 0) -> set[str]:
     return out
 
 
+# ───────── ใบคุมของด่านเอง ─────────
+# 🔴 ทำไมต้องมีใบคุม: รอบ 6 ธ.ค. 2026 ผม probe shape() ตรง ๆ แล้วพบว่า TransRef เก่า vs ใหม่
+# ได้ 'plain' เท่ากันทั้งสองขา ⇒ compare() คืน [] = "ไม่ต่าง" ทั้งที่สัญญาเปลี่ยน pattern ไปแล้ว
+# ด่านที่ตอบ 0 เพราะมองไม่เห็น อ่านไม่ต่างจากด่านที่ตอบ 0 เพราะของตรงกัน ⇒ ต้องมีเคสที่ต้องแดง
+# ค้างไว้ในไฟล์ ไม่ใช่ probe ที่รันครั้งเดียวแล้วหาย (pm h-mxc1z06oc92f3a)
+TRANSREF_OLD = {'type': 'string', 'minLength': 1, 'maxLength': 64,
+                'pattern': '^[A-Za-z0-9]+$'}
+TRANSREF_NEW = {'type': 'string', 'minLength': 1, 'maxLength': 64,
+                'pattern': '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$'}
+
+
+def self_test() -> int:
+    """เคสที่ต้องแดง และเคสที่ต้องไม่แดง — สองขาเสมอ
+
+    ศูนย์ที่ไม่มีใบคุมยิงคู่กัน ไม่ได้แปลว่าอะไร: เคส must-fire พิสูจน์ว่าด่านมองเห็น
+    เคส must-not-fire พิสูจน์ว่ามันไม่ได้แดงไปทั่ว
+    """
+    fails = []
+
+    def case(label, left, right, must_fire, strict):
+        rows = compare(schema_signals(left, strict), schema_signals(right, strict),
+                       'ซ้าย', 'ขวา')
+        fired = bool(rows)
+        ok = (fired == must_fire)
+        leg = '(ก) strict' if strict else '(ข) loose'
+        want = 'ต้องแดง' if must_fire else 'ต้องไม่แดง'
+        print(f'  {"✅" if ok else "🔴"} {leg} · {want} · {label}'
+              + (f' → {rows[0]}' if rows else ' → ไม่มีรายการ'))
+        if not ok:
+            fails.append(f'{leg} {label}')
+
+    print('ใบคุมของ check-spec-freshness.py')
+    for strict in (True, False):
+        # เคสจริงที่ด่านเคยมองไม่เห็น: pattern ของ TransRef กว้างขึ้นใน 0.85.0
+        case('TransRef pattern กว้างขึ้น (เก่า vs ใหม่)',
+             {'TransRef': TRANSREF_OLD}, {'TransRef': TRANSREF_NEW}, True, strict)
+        # ทิศทางกลับกันต้องแดงด้วย: สำเนาใหม่กว่าของสดก็คือของไม่ตรงกัน
+        case('TransRef pattern แคบลง (ใหม่ vs เก่า)',
+             {'TransRef': TRANSREF_NEW}, {'TransRef': TRANSREF_OLD}, True, strict)
+        # pattern โผล่มาใหม่ทั้งอัน
+        case('pattern เพิ่มเข้ามาจากที่ไม่มี',
+             {'Code': {'type': 'string'}},
+             {'Code': {'type': 'string', 'pattern': '^[a-z]+$'}}, True, strict)
+        # ความสามารถเดิมของด่าน — ถ้าเคสนี้ไม่แดง แปลว่าตัวใบคุมเองพัง ไม่ใช่ shape() พัง
+        case('enum เพิ่มสมาชิก (ความสามารถเดิม)',
+             {'Channel': {'enum': ['API', 'WEB']}},
+             {'Channel': {'enum': ['API', 'WEB', 'LINE']}}, True, strict)
+        # pattern ที่เปลี่ยนข้างใน anyOf ต้องแดงด้วย ไม่ใช่แค่ตัว schema เอง
+        case('pattern เปลี่ยนข้างใน anyOf',
+             {'Ref': {'anyOf': [{'type': 'string', 'pattern': '^[A-Za-z0-9]+$'},
+                                {'type': 'null'}]}},
+             {'Ref': {'anyOf': [{'type': 'string', 'pattern': '^[A-Za-z0-9-]+$'},
+                                {'type': 'null'}]}}, True, strict)
+        # minLength / maxLength ก็เป็นขอบของชนิดเหมือน pattern (pm h-mxc294872fc404)
+        case('maxLength เปลี่ยน',
+             {'Ref': {'type': 'string', 'maxLength': 64}},
+             {'Ref': {'type': 'string', 'maxLength': 128}}, True, strict)
+        case('minLength เปลี่ยน',
+             {'Ref': {'type': 'string', 'minLength': 1}},
+             {'Ref': {'type': 'string', 'minLength': 2}}, True, strict)
+        case('maxLength เพิ่มเข้ามาจากที่ไม่มี',
+             {'Ref': {'type': 'string'}},
+             {'Ref': {'type': 'string', 'maxLength': 64}}, True, strict)
+        case('maxLength หายไป',
+             {'Ref': {'type': 'string', 'maxLength': 64}},
+             {'Ref': {'type': 'string'}}, True, strict)
+        # pattern เท่ากันแต่ขอบยาวต่างกัน = ของต่างกัน ต้องไม่ถูกกลบด้วย pattern ที่เหมือน
+        case('pattern เท่ากัน แต่ maxLength ต่าง',
+             {'Ref': {'type': 'string', 'pattern': '^[a-z]+$', 'maxLength': 10}},
+             {'Ref': {'type': 'string', 'pattern': '^[a-z]+$', 'maxLength': 20}}, True, strict)
+        # must-not-fire: ขอบเท่ากันทั้งคู่
+        case('minLength/maxLength เท่ากันทั้งคู่',
+             {'Ref': {'type': 'string', 'minLength': 1, 'maxLength': 64}},
+             {'Ref': {'type': 'string', 'minLength': 1, 'maxLength': 64}}, False, strict)
+        # must-not-fire: pattern เดียวกันเป๊ะ
+        case('pattern เหมือนกันเป๊ะ',
+             {'TransRef': TRANSREF_NEW}, {'TransRef': dict(TRANSREF_NEW)}, False, strict)
+        # must-not-fire: ไม่มี pattern ทั้งสองฝั่ง ⇒ ยังเป็น plain ตามเดิม
+        case('ไม่มี pattern ทั้งสองฝั่ง',
+             {'Code': {'type': 'string'}}, {'Code': {'type': 'string'}}, False, strict)
+        print()
+
+    if fails:
+        print(f'🔴 ใบคุมไม่ผ่าน {len(fails)} เคส: ' + ' · '.join(fails))
+        return 1
+    print('✅ ใบคุมผ่านทุกเคส')
+    return 0
+
+
 def main() -> int:
     if not VENDOR.is_file():
         print(f'วัดไม่ได้: ไม่เจอสำเนา vendor ที่ {VENDOR}')
@@ -396,4 +527,6 @@ def main() -> int:
 
 
 if __name__ == '__main__':
+    if '--self-test' in sys.argv:
+        sys.exit(self_test())
     sys.exit(main())
