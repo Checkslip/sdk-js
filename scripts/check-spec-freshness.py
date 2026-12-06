@@ -52,6 +52,25 @@ def ref_name(ref, strict):
     return name if strict else name.rsplit('.', 1)[-1]
 
 
+def string_facets(node):
+    """ขอบของชนิดสตริงที่เทียบได้: pattern + ความยาว · คืน None ถ้าไม่มีเลย
+
+    pm h-mxc294872fc404 สั่งรวม minLength/maxLength เข้ามาด้วย เหตุผลเดียวกับ pattern:
+    มันคือขอบของชนิดที่ลูกค้าเขียนโค้ดตาม · และต้องรวมเป็นก้อนเดียว ไม่ใช่คืนแต่ pattern
+    เพราะ pattern ที่เหมือนกันจะกลบความยาวที่ต่างกัน (เคส "pattern เท่ากัน แต่ maxLength ต่าง")
+    """
+    bits = []
+    pat = node.get('pattern')
+    if isinstance(pat, str):
+        bits.append('pattern:' + pat)
+    for key in ('minLength', 'maxLength'):
+        v = node.get(key)
+        # bool เป็น subclass ของ int ⇒ กันไว้ ไม่ให้ True กลายเป็น 1
+        if isinstance(v, int) and not isinstance(v, bool):
+            bits.append(f'{key}:{v}')
+    return 'str[' + ','.join(bits) + ']' if bits else None
+
+
 def shape(node, strict):
     """ชนิดของรูป · strict=True เติม "ชี้ไป schema ไหน" เข้าไปด้วย
 
@@ -79,12 +98,12 @@ def shape(node, strict):
                     kinds.append('ref:' + ref_name(b['$ref'], strict))
                 elif b.get('type') == 'null' or (isinstance(b.get('type'), list) and 'null' in b.get('type')):
                     kinds.append('null')
-                elif isinstance(b.get('pattern'), str):
+                elif string_facets(b) is not None:
                     # กิ่งก็เทียบตัวเต็ม ด้วยเหตุผลเดียวกับตัว schema เอง: 'open-string'
                     # บอกแค่ว่า "กิ่งนี้เป็นสตริงมี pattern" ⇒ pattern ที่เปลี่ยนข้างใน anyOf
                     # ยังมองไม่เห็น ซึ่งคือรูเดียวกันที่ต่ำลงมาหนึ่งชั้น · วัดแล้วว่าไม่เพิ่ม
                     # รายการเลยบนของจริง (96 schema สด + 79 บรรทัด pattern ในสัญญา)
-                    kinds.append('pattern:' + b['pattern'])
+                    kinds.append(string_facets(b))
                 elif 'enum' in b:
                     kinds.append('enum')
                 else:
@@ -97,7 +116,7 @@ def shape(node, strict):
             # ApiRequestRecord.channel เพิ่มจาก 2 เป็น 3 คำ ซึ่ง "รูป" เหมือนกันเดิม ⇒ ตัวเดิมมองไม่เห็น
             return 'enum:' + ','.join(sorted(str(m) for m in members))
         return 'enum'
-    # 🔴 pattern เทียบตัวเต็ม ไม่ใช่แค่ "มี pattern อยู่": TransRef ของ 0.85.0 กว้างจาก
+    # 🔴 pattern + ความยาว เทียบตัวเต็ม ไม่ใช่แค่ "มี pattern อยู่": TransRef ของ 0.85.0 กว้างจาก
     # ^[A-Za-z0-9]+$ เป็น ^[A-Za-z0-9][A-Za-z0-9-]{0,63}$ (UOB เขียนชนิดต่อท้ายหลังขีด)
     # ⇒ สองอันนี้เคยได้ 'plain' เท่ากัน ด่านจึงบอกว่า "ไม่ต่าง" ทั้งที่ลูกค้าที่อ่านสำเนาเก่า
     # จะเขียน regex ที่ปฏิเสธ ref ของ UOB ทุกใบ · ใบคุม --self-test ถือเคสนี้ไว้
@@ -113,8 +132,9 @@ def shape(node, strict):
     #          เป็นคำเตือนไม่ใช่สีแดง · และเอกสารสดวันนี้ใช้ทั้งสองสะกดอยู่จริง
     #          (TransRef=^[A-Za-z0-9]+$ · verify.TransRef=^[0-9A-Za-z]+$)
     # ⇒ ห้าม normalize: การทำให้ regex สองอันที่ต่างกัน "ดูเท่ากัน" คือการซ่อนของจริง
-    if isinstance(node.get('pattern'), str):
-        return 'pattern:' + node['pattern']
+    facets = string_facets(node)
+    if facets is not None:
+        return facets
     return 'plain'
 
 
@@ -383,6 +403,27 @@ def self_test() -> int:
                                 {'type': 'null'}]}},
              {'Ref': {'anyOf': [{'type': 'string', 'pattern': '^[A-Za-z0-9-]+$'},
                                 {'type': 'null'}]}}, True, strict)
+        # minLength / maxLength ก็เป็นขอบของชนิดเหมือน pattern (pm h-mxc294872fc404)
+        case('maxLength เปลี่ยน',
+             {'Ref': {'type': 'string', 'maxLength': 64}},
+             {'Ref': {'type': 'string', 'maxLength': 128}}, True, strict)
+        case('minLength เปลี่ยน',
+             {'Ref': {'type': 'string', 'minLength': 1}},
+             {'Ref': {'type': 'string', 'minLength': 2}}, True, strict)
+        case('maxLength เพิ่มเข้ามาจากที่ไม่มี',
+             {'Ref': {'type': 'string'}},
+             {'Ref': {'type': 'string', 'maxLength': 64}}, True, strict)
+        case('maxLength หายไป',
+             {'Ref': {'type': 'string', 'maxLength': 64}},
+             {'Ref': {'type': 'string'}}, True, strict)
+        # pattern เท่ากันแต่ขอบยาวต่างกัน = ของต่างกัน ต้องไม่ถูกกลบด้วย pattern ที่เหมือน
+        case('pattern เท่ากัน แต่ maxLength ต่าง',
+             {'Ref': {'type': 'string', 'pattern': '^[a-z]+$', 'maxLength': 10}},
+             {'Ref': {'type': 'string', 'pattern': '^[a-z]+$', 'maxLength': 20}}, True, strict)
+        # must-not-fire: ขอบเท่ากันทั้งคู่
+        case('minLength/maxLength เท่ากันทั้งคู่',
+             {'Ref': {'type': 'string', 'minLength': 1, 'maxLength': 64}},
+             {'Ref': {'type': 'string', 'minLength': 1, 'maxLength': 64}}, False, strict)
         # must-not-fire: pattern เดียวกันเป๊ะ
         case('pattern เหมือนกันเป๊ะ',
              {'TransRef': TRANSREF_NEW}, {'TransRef': dict(TRANSREF_NEW)}, False, strict)
