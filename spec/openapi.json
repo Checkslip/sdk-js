@@ -1359,10 +1359,10 @@
     "/api/banks": {
       "get": {
         "operationId": "listSupportedBanks",
-        "summary": "List supported banks",
+        "summary": "List supported banks and wallets",
         "description": "The banks whose transfers we can look up, and how many days back, with the supported wallets listed apart in wallets. No API key needed. The list changes only when a bank or a wallet is added.",
         "x-checkslip-th": {
-          "summary": "ดูธนาคารที่รองรับ",
+          "summary": "ดูธนาคารและวอลเล็ทที่รองรับ",
           "description": "แสดงธนาคารที่เราดึงข้อมูลรายการโอนได้ และดูย้อนหลังได้กี่วัน พร้อมวอลเล็ทที่รองรับแยกไว้ใน wallets · เรียกได้โดยไม่ต้องใช้ API key · รายการนี้เปลี่ยนเมื่อเพิ่มธนาคารหรือวอลเล็ทเท่านั้น"
         },
         "x-docs": "https://checkslip.com/en/docs/list-supported-banks",
@@ -1417,7 +1417,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -2042,6 +2042,22 @@
             }
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Finds orders by their ORD- code or id. Part of it is enough, any case, dashes optional. Leave it empty to list all. Up to 100 characters. Only this account's orders are searched.",
+              "x-checkslip-th": {
+                "description": "ค้นคำสั่งซื้อจากรหัส ORD- หรือ id พิมพ์บางส่วนก็ได้ ตัวเล็กตัวใหญ่ได้ ไม่ต้องใส่ขีด · เว้นว่าง = แสดงทั้งหมด · ยาวได้ไม่เกิน 100 ตัวอักษร · ค้นได้เฉพาะคำสั่งซื้อของบัญชีนี้"
+              },
+              "type": "string",
+              "maxLength": 100,
+              "examples": [
+                "7K3QM"
+              ]
+            }
+          },
+          {
             "name": "status",
             "in": "query",
             "required": false,
@@ -2649,6 +2665,22 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Finds receipts by their number (RC-…) or their order's ORD- code. Part of it is enough, any case, dashes optional. Leave it empty to list all. Up to 100 characters. Only this account's receipts are searched.",
+              "x-checkslip-th": {
+                "description": "ค้นใบเสร็จจากเลขที่ใบเสร็จ (RC-) หรือรหัสคำสั่งซื้อ (ORD-) พิมพ์บางส่วนก็ได้ ตัวเล็กตัวใหญ่ได้ ไม่ต้องใส่ขีด · เว้นว่าง = แสดงทั้งหมด · ยาวได้ไม่เกิน 100 ตัวอักษร · ค้นได้เฉพาะใบเสร็จของบัญชีนี้"
+              },
+              "type": "string",
+              "maxLength": 100,
+              "examples": [
+                "RC-202611"
+              ]
+            }
           }
         ],
         "responses": {
@@ -3142,7 +3174,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -3170,7 +3202,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -3203,7 +3235,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -3284,7 +3316,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -3312,7 +3344,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -3362,7 +3394,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -3562,7 +3594,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -3590,7 +3622,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -3623,7 +3655,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -3734,7 +3766,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -3762,7 +3794,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -3812,7 +3844,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -3886,7 +3918,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -3914,7 +3946,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -3981,7 +4013,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -4078,7 +4110,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -4106,7 +4138,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -4173,7 +4205,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -4443,7 +4475,7 @@
                       "type": "https://checkslip.com/problems/validation-failed",
                       "title": "ข้อมูลที่ส่งมาไม่ถูกต้อง",
                       "status": 400,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "VALIDATION_FAILED"
                     }
                   },
@@ -4452,7 +4484,7 @@
                       "type": "https://checkslip.com/problems/idempotency-key-required",
                       "title": "ต้องส่ง Idempotency-Key",
                       "status": 400,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "IDEMPOTENCY_KEY_REQUIRED"
                     }
                   },
@@ -4461,7 +4493,7 @@
                       "type": "https://checkslip.com/problems/idempotency-key-invalid",
                       "title": "Idempotency-Key ไม่ถูกต้อง",
                       "status": 400,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "IDEMPOTENCY_KEY_INVALID"
                     }
                   }
@@ -4489,7 +4521,7 @@
                       "type": "https://checkslip.com/problems/unauthenticated",
                       "title": "ยืนยันตัวตนไม่สำเร็จ",
                       "status": 401,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAUTHENTICATED"
                     }
                   }
@@ -4517,7 +4549,7 @@
                       "type": "https://checkslip.com/problems/no-credit",
                       "title": "เครดิตไม่พอ",
                       "status": 402,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "NO_CREDIT"
                     }
                   },
@@ -4526,7 +4558,7 @@
                       "type": "https://checkslip.com/problems/credit-expired",
                       "title": "เครดิตหมดอายุ",
                       "status": 402,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "CREDIT_EXPIRED"
                     }
                   },
@@ -4535,7 +4567,7 @@
                       "type": "https://checkslip.com/problems/campaign-daily-limit",
                       "title": "เครดิตแคมเปญของวันนี้ใช้ครบแล้ว",
                       "status": 402,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "CAMPAIGN_DAILY_LIMIT"
                     }
                   }
@@ -4563,7 +4595,7 @@
                       "type": "https://checkslip.com/problems/forbidden",
                       "title": "ไม่มีสิทธิ์ทำสิ่งนี้",
                       "status": 403,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "FORBIDDEN"
                     }
                   }
@@ -4591,7 +4623,7 @@
                       "type": "https://checkslip.com/problems/idempotency-in-flight",
                       "title": "คำขอเดิมยังทำอยู่",
                       "status": 409,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "IDEMPOTENCY_IN_FLIGHT"
                     }
                   }
@@ -4619,7 +4651,7 @@
                       "type": "https://checkslip.com/problems/payload-too-large",
                       "title": "ข้อมูลที่ส่งมาใหญ่เกิน",
                       "status": 413,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "PAYLOAD_TOO_LARGE"
                     }
                   }
@@ -4647,7 +4679,7 @@
                       "type": "https://checkslip.com/problems/unsupported-media-type",
                       "title": "ชนิดข้อมูลไม่รองรับ",
                       "status": 415,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNSUPPORTED_MEDIA_TYPE"
                     }
                   }
@@ -4675,7 +4707,7 @@
                       "type": "https://checkslip.com/problems/invalid-qr",
                       "title": "อ่าน QR ไม่ได้",
                       "status": 422,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "INVALID_QR"
                     }
                   },
@@ -4684,7 +4716,7 @@
                       "type": "https://checkslip.com/problems/qr-tampered",
                       "title": "QR ไม่ตรง",
                       "status": 422,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "QR_TAMPERED"
                     }
                   },
@@ -4693,7 +4725,7 @@
                       "type": "https://checkslip.com/problems/too-old",
                       "title": "เกินช่วงย้อนหลัง",
                       "status": 422,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "TOO_OLD"
                     }
                   },
@@ -4702,7 +4734,7 @@
                       "type": "https://checkslip.com/problems/invalid-file",
                       "title": "อ่านไฟล์ไม่ได้",
                       "status": 422,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "INVALID_FILE"
                     }
                   },
@@ -4711,7 +4743,7 @@
                       "type": "https://checkslip.com/problems/multiple-slip-qr",
                       "title": "มี QR สลิปมากกว่าหนึ่งใบในรูปเดียว",
                       "status": 422,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "MULTIPLE_SLIP_QR"
                     }
                   },
@@ -4720,7 +4752,7 @@
                       "type": "https://checkslip.com/problems/idempotency-key-reused",
                       "title": "Idempotency-Key นี้ใช้กับคำขออื่นไปแล้ว",
                       "status": 422,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "IDEMPOTENCY_KEY_REUSED"
                     }
                   }
@@ -4753,7 +4785,7 @@
                       "type": "https://checkslip.com/problems/rate-limited",
                       "title": "เรียกถี่เกินเพดาน",
                       "status": 429,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "RATE_LIMITED"
                     }
                   }
@@ -4781,7 +4813,7 @@
                       "type": "https://checkslip.com/problems/internal",
                       "title": "เกิดข้อผิดพลาดภายใน",
                       "status": 500,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "INTERNAL"
                     }
                   }
@@ -4814,7 +4846,7 @@
                       "type": "https://checkslip.com/problems/unavailable",
                       "title": "ติดต่อไม่ได้",
                       "status": 503,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "UNAVAILABLE",
                       "reason": "NOT_SEEN",
                       "detail": "ธนาคารไม่แสดงรายการโอนนี้ ณ เวลาที่ถาม ถ้าเพิ่งโอน รายการอาจยังไม่ขึ้น ไม่หักเครดิต ลองใหม่หลังเวลาใน Retry-After"
@@ -4825,7 +4857,7 @@
                       "type": "https://checkslip.com/problems/credit-unavailable",
                       "title": "ระบบเครดิตไม่พร้อมชั่วคราว",
                       "status": 503,
-                      "instance": "/api/slips/lookup",
+                      "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "CREDIT_UNAVAILABLE"
                     }
                   }
@@ -9077,9 +9109,17 @@
           "items",
           "prices_include_vat",
           "vat_rate_bp",
-          "checkout_open"
+          "checkout_open",
+          "recommended_code"
         ],
         "properties": {
+          "recommended_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9_]{2,40}$"
+          },
           "checkout_open": {
             "type": "boolean"
           },
@@ -9481,6 +9521,10 @@
             ]
           },
           "bank": {
+            "description": "The receiver's bank. It is always null when kind is not BANK_ACCOUNT (a wallet, a bill payment, or another destination), because that destination is not an account whose bank we can name, so have your code check kind before reading this field rather than assuming a receiving bank is always there.",
+            "x-checkslip-th": {
+              "description": "ธนาคารของผู้รับ · เป็น null เสมอเมื่อ kind ไม่ใช่ BANK_ACCOUNT (วอลเล็ท จ่ายบิล หรือปลายทางแบบอื่น) เพราะปลายทางนั้นไม่ใช่บัญชีที่เราระบุชื่อธนาคารได้ ⇒ ให้โค้ดดู kind ก่อนอ่านช่องนี้ อย่าสมมติว่ามีธนาคารผู้รับเสมอ"
+            },
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Bank"
@@ -10549,7 +10593,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 64,
-        "pattern": "^[A-Za-z0-9]+$"
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
       },
       "Usage": {
         "type": "object",
@@ -10779,9 +10823,10 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 64,
-        "pattern": "^[0-9A-Za-z]+$",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
         "examples": [
-          "630210534087"
+          "630210534087",
+          "2026110812345678-TFR"
         ]
       },
       "Wallet": {
@@ -11138,9 +11183,10 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 64,
-        "pattern": "^[0-9A-Za-z]+$",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
         "examples": [
-          "630210534087"
+          "630210534087",
+          "2026110812345678-TFR"
         ]
       }
     },
