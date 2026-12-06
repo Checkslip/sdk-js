@@ -155,7 +155,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List supported banks
+         * List supported banks and wallets
          * @description The banks whose transfers we can look up, and how many days back, with the supported wallets listed apart in wallets. No API key needed. The list changes only when a bank or a wallet is added.
          */
         get: operations["listSupportedBanks"];
@@ -1263,6 +1263,7 @@ export interface components {
             checkout_open: boolean;
             items: components["schemas"]["Package"][];
             prices_include_vat: boolean;
+            recommended_code: string | null;
             /**
              * @description The VAT rate in force now, in basis points: 700 is 7%, and 0 means no VAT applies to any package or order yet. Use it to show the rate and to tell whether VAT is in effect; read the amount to pay from each package's `price_total` instead of computing VAT yourself.
              * @enum {integer}
@@ -1371,6 +1372,7 @@ export interface components {
              * @example xxx-x-x1234-x
              */
             account_masked: string | null;
+            /** @description The receiver's bank. It is always null when kind is not BANK_ACCOUNT (a wallet, a bill payment, or another destination), because that destination is not an account whose bank we can name, so have your code check kind before reading this field rather than assuming a receiving bank is always there. */
             bank: components["schemas"]["Bank"] | null;
             kind: components["schemas"]["ReceiverKind"] | string;
             /**
@@ -1706,6 +1708,7 @@ export interface components {
         /**
          * @description The transfer reference the bank issued. This is the value that identifies one transfer, and the one to keep so the same slip cannot be accepted twice. It is not request_id, which identifies one lookup of yours, so keeping the wrong one makes two lookups of a single slip look like two transfers.
          * @example 630210534087
+         * @example 2026110812345678-TFR
          */
         "verify.TransRef": string;
         /** @description The wallet on the slip, in place of a bank when kind is WALLET. Today it is only TRUEMONEY. */
@@ -1798,6 +1801,7 @@ export interface components {
         /**
          * @description The transfer reference the bank issued. This is the value that identifies one transfer, and the one to keep so the same slip cannot be accepted twice. It is not request_id, which identifies one lookup of yours, so keeping the wrong one makes two lookups of a single slip look like two transfers.
          * @example 630210534087
+         * @example 2026110812345678-TFR
          */
         "webhook.TransRef": string;
     };
@@ -2623,6 +2627,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
+                q?: string;
                 status?: components["schemas"]["OrderStatus"];
             };
             header?: never;
@@ -2865,6 +2870,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
