@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import type { ApiRequestRecord, AuditEvent, Problem, SlipCheck } from "../src/index.js";
+import type { ApiRequestRecord, AuditEvent, Order, Problem, SlipCheck } from "../src/index.js";
 
 // Fields that left the Checkslip API. latency_ms stayed, and is required on
 // ApiRequestRecord, so it is deliberately absent here.
@@ -87,5 +87,40 @@ describe("generated types", () => {
     // @ts-expect-error being withdrawn from the Checkslip API
     void check.checked_elsewhere;
     expect(true).toBe(true);
+  });
+});
+
+// contracts/billing 0.82.0 reached the customer API at 2026-12-19 11:36:31Z:
+// an order bought with a discount code that takes a fixed amount off carries
+// no `percent` at all, and carries a `code` the campaign discounts never have.
+describe("a discount code", () => {
+  it("leaves percent optional, because a fixed-amount code sends none", () => {
+    // A real object at runtime, typed as the discount: `{} as Order` would
+    // leave `discount` undefined and the reads below would throw.
+    const discount = {} as NonNullable<Order["discount"]>;
+
+    // If `percent` ever goes back to being required, this line stops erroring
+    // and the test fails — which is the whole guard. Reading it as a plain
+    // number is what broke: a baht code sends nothing there.
+    // @ts-expect-error percent is optional since contracts/billing 0.82.0
+    const asNumber: number = discount.percent;
+    void asNumber;
+
+    const orUndefined: number | undefined = discount.percent;
+    void orUndefined;
+
+    // `code` is new, and absent for a campaign discount.
+    const code: string | undefined = discount.code;
+    void code;
+
+    expect(true).toBe(true);
+  });
+
+  it("is generated as an optional percent and an optional code", () => {
+    const source = readFileSync(new URL("../src/generated/openapi.ts", import.meta.url), "utf8");
+    expect(source).toMatch(/^\s+percent\?: number;$/m);
+    expect(source).toMatch(/^\s+code\?: string;$/m);
+    // The refusal a code that cannot be used answers with.
+    expect(source).toMatch(/"DISCOUNT_CODE_NOT_USABLE"/);
   });
 });
