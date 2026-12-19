@@ -5,6 +5,13 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.13.1](https://github.com/Checkslip/sdk-js/compare/v0.13.0...v0.13.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **audit:** regenerate from the document's export request words ([e70571c](https://github.com/Checkslip/sdk-js/commit/e70571c7b977a5e08f1d4b97518adb560b2fcde7))
+
 ## [0.13.0](https://github.com/Checkslip/sdk-js/compare/v0.12.1...v0.13.0) (2026-12-19)
 
 
