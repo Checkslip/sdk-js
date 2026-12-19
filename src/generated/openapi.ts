@@ -894,16 +894,24 @@ export interface components {
          */
         ClientReference: string | null;
         CreateExportRequest: {
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The first UTC day of the range, included. It must be a closed day.
+             */
             from_day: string;
+            /** @description Send it only when the request comes through the Checkslip assistant: the proof you get after confirming your password (action AUDIT_EXPORT). Other requests do not need it, and it is ignored there. A proof works once and only for AUDIT_EXPORT: sending the same proof again, or a proof made for another action, answers 403 STEP_UP_REQUIRED, and you confirm your password again. */
             step_up_proof?: string;
             /**
+             * @description What the file holds. Today the only choice is the account activity (AUDIT_EVENTS); you may leave it out.
              * @default [
              *       "AUDIT_EVENTS"
              *     ]
              */
             streams?: components["schemas"]["ExportStream"][];
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The last UTC day of the range, included. It must be a closed day and not before from_day. A range is at most 31 days, counting both from_day and to_day; for a longer period, request several files.
+             */
             to_day: string;
         };
         CreditEntry: {
