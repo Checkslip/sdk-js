@@ -5,6 +5,13 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.12.1](https://github.com/Checkslip/sdk-js/compare/v0.12.0...v0.12.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* say that a credit refusal is not kept for the idempotency key ([4a50387](https://github.com/Checkslip/sdk-js/commit/4a50387733dc9bb5895edfe5f369baa43a5c826f))
+
 ## [0.12.0](https://github.com/Checkslip/sdk-js/compare/v0.11.0...v0.12.0) (2026-12-06)
 
 
