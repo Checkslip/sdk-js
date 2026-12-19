@@ -7383,7 +7383,6 @@
               "ORDER_NOT_FOUND",
               "RECEIPT_NOT_FOUND",
               "PACKAGE_NOT_FOUND",
-              "CHARGE_NOT_FOUND",
               "PACKAGE_NOT_FOR_SALE",
               "DISCOUNT_CODE_NOT_USABLE",
               "ORDER_PENDING",
@@ -7394,8 +7393,6 @@
               "CREDIT_EXPIRED",
               "PAYMENTS_UNAVAILABLE",
               "BAD_SIGNATURE",
-              "DEADLINE_PASSED",
-              "HOLD_NOT_ACTIVE",
               "VALIDATION_FAILED",
               "UNAUTHENTICATED",
               "NOT_VIA_API_KEY",
@@ -7406,7 +7403,6 @@
               "IDEMPOTENCY_KEY_REUSED",
               "IDEMPOTENCY_IN_FLIGHT",
               "RATE_LIMITED",
-              "CREDIT_UNAVAILABLE",
               "STEP_UP_UNAVAILABLE",
               "FORBIDDEN",
               "INTERNAL"
@@ -7641,7 +7637,7 @@
           "from_day": {
             "description": "The first UTC day of the range, included. It must be a closed day.",
             "x-checkslip-th": {
-              "description": "วันแรกของช่วงตามเวลา UTC นับรวมวันนี้ด้วย ต้องเป็นวันที่ปิดแล้ว"
+              "description": "วันแรกของช่วงตามเวลา UTC นับรวมวันนั้นด้วย ต้องเป็นวันที่ปิดแล้ว"
             },
             "type": "string",
             "format": "date"
@@ -7649,7 +7645,7 @@
           "to_day": {
             "description": "The last UTC day of the range, included. It must be a closed day and not before from_day. A range is at most 31 days, counting both from_day and to_day; for a longer period, request several files.",
             "x-checkslip-th": {
-              "description": "วันสุดท้ายของช่วงตามเวลา UTC นับรวมวันนี้ด้วย ต้องเป็นวันที่ปิดแล้ว และไม่ก่อน from_day · ช่วงหนึ่งยาวได้ไม่เกิน 31 วัน นับทั้ง from_day และ to_day ถ้ายาวกว่านั้นให้แบ่งขอเป็นหลายไฟล์"
+              "description": "วันสุดท้ายของช่วงตามเวลา UTC นับรวมวันนั้นด้วย ต้องเป็นวันที่ปิดแล้ว และไม่ก่อน from_day · ช่วงหนึ่งยาวได้ไม่เกิน 31 วัน นับทั้ง from_day และ to_day ถ้ายาวกว่านั้นให้แบ่งขอเป็นหลายไฟล์"
             },
             "type": "string",
             "format": "date"
@@ -8383,7 +8379,7 @@
           "from_day": {
             "description": "The first UTC day of the requested range, included.",
             "x-checkslip-th": {
-              "description": "วันแรกของช่วงตามเวลา UTC ที่ขอไว้ นับรวมวันนี้ด้วย"
+              "description": "วันแรกของช่วงตามเวลา UTC ที่ขอไว้ นับรวมวันนั้นด้วย"
             },
             "type": "string",
             "format": "date"
@@ -8391,7 +8387,7 @@
           "to_day": {
             "description": "The last UTC day of the requested range, included.",
             "x-checkslip-th": {
-              "description": "วันสุดท้ายของช่วงตามเวลา UTC ที่ขอไว้ นับรวมวันนี้ด้วย"
+              "description": "วันสุดท้ายของช่วงตามเวลา UTC ที่ขอไว้ นับรวมวันนั้นด้วย"
             },
             "type": "string",
             "format": "date"
@@ -8418,9 +8414,9 @@
             "$ref": "#/components/schemas/ExportCreator"
           },
           "ready_at": {
-            "description": "When the file was finished. null until it is READY.",
+            "description": "When the file was finished. null until it is READY, and stays null for a FAILED file.",
             "x-checkslip-th": {
-              "description": "เวลาที่ไฟล์สร้างเสร็จ เป็น null จนกว่าจะเป็น READY"
+              "description": "เวลาที่ไฟล์สร้างเสร็จ เป็น null จนกว่าจะเป็น READY และเป็น null ตลอดถ้า FAILED"
             },
             "type": [
               "string",
@@ -8429,9 +8425,9 @@
             "format": "date-time"
           },
           "expires_at": {
-            "description": "The file is deleted after this time, while the manifest stays; download it before then. null until it is READY.",
+            "description": "The file is deleted after this time, while the manifest stays; download it before then. null until it is READY, and stays null for a FAILED file.",
             "x-checkslip-th": {
-              "description": "หลังเวลานี้ไฟล์จะถูกลบ แต่ manifest ยังอยู่ ดาวน์โหลดเก็บไว้ก่อนเวลานี้ · เป็น null จนกว่าจะเป็น READY"
+              "description": "หลังเวลานี้ไฟล์จะถูกลบ แต่ manifest ยังอยู่ ดาวน์โหลดเก็บไว้ก่อนเวลานี้ · เป็น null จนกว่าจะเป็น READY และเป็น null ตลอดถ้า FAILED"
             },
             "type": [
               "string",
@@ -8440,9 +8436,9 @@
             "format": "date-time"
           },
           "manifest": {
-            "description": "A summary of the file (record count, sha256 and size) to check that a download is whole. null until it is READY.",
+            "description": "A summary of the file (record count, sha256 and size) to check that a download is whole. null until it is READY, and stays null for a FAILED file.",
             "x-checkslip-th": {
-              "description": "สรุปของไฟล์ (จำนวนรายการ ค่า sha256 และขนาด) ใช้ตรวจว่าไฟล์ที่ดาวน์โหลดมาครบ · เป็น null จนกว่าจะเป็น READY"
+              "description": "สรุปของไฟล์ (จำนวนรายการ ค่า sha256 และขนาด) ใช้ตรวจว่าไฟล์ที่ดาวน์โหลดมาครบ · เป็น null จนกว่าจะเป็น READY และเป็น null ตลอดถ้า FAILED"
             },
             "oneOf": [
               {
