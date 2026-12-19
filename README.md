@@ -182,9 +182,9 @@ Turn retries off with `maxRetries: 0`, on the client or for one call.
 
 ## Idempotency
 
-`slips.lookup()` always sends an `Idempotency-Key` header. A repeat with the same key returns the first result and never uses a second credit. If you do not pass a key, the SDK generates a random UUID for each call and reuses it for that call's retries.
+`slips.lookup()` always sends an `Idempotency-Key` header. A repeat with the same key returns the first result and never uses a second credit. A credit refusal (402) is not kept, so once the account has credit again, retry with the same key. If you do not pass a key, the SDK generates a random UUID for each call and reuses it for that call's retries.
 
-The generated key only protects retries inside one call. If your process can crash and run the same job again, pass a key built from your own data so the second run gets the first result:
+The generated key only protects retries inside one call. If your process can crash and run the same job again, pass a key built from your own data so the second run is not charged for the lookup again:
 
 ```ts
 await checkslip.slips.lookup({ qr }, { idempotencyKey: `order-${order.id}-slip-1` });
