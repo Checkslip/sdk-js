@@ -33,6 +33,7 @@ const WITHDRAWN_FIELDS = [
   "redactions",
   "causation_id",
   "upstream_ms",
+  "assurance",
 ] as const;
 
 describe("tolerating fields the SDK does not model", () => {
@@ -82,7 +83,13 @@ describe("tolerating fields the SDK does not model", () => {
     void request.redactions;
     // @ts-expect-error source_domain left the customer API
     void audit.source_domain;
-    expect(WITHDRAWN_FIELDS).toHaveLength(8);
+    // actor is read as its own object: `{} as AuditEvent` has no actor at
+    // runtime, so reaching through it would throw before the type is tested.
+    const actor = {} as AuditEvent["actor"];
+    // @ts-expect-error actor.assurance is never in a customer's answer: the
+    // audit routes reply from an allow-list that leaves it out.
+    void actor.assurance;
+    expect(WITHDRAWN_FIELDS).toHaveLength(9);
   });
 
   it("keeps the fields the API dropped off the lookup types", () => {
