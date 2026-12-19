@@ -5,6 +5,13 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.13.2](https://github.com/Checkslip/sdk-js/compare/v0.13.1...v0.13.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **audit:** the document's words for every evidence export field ([2e8e5c8](https://github.com/Checkslip/sdk-js/commit/2e8e5c8ed88bc4fe379f897af6174ce8cb970c08))
+
 ## [0.13.1](https://github.com/Checkslip/sdk-js/compare/v0.13.0...v0.13.1) (2026-12-19)
 
 
