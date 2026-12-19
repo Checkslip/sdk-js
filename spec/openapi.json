@@ -6,6 +6,17 @@
     "summary": "Look up a Thai transfer from its slip QR with the source, and manage the account that does it.",
     "description": "We return what the source has; the decision to accept the payment is yours. Docs: https://checkslip.com/en/docs"
   },
+  "x-checkslip-vendored": {
+    "source": "assembled from contracts/, not-mounted kept",
+    "monorepo_main": "f30b030e9559351b6be5f52a5e02766ce9cf584d",
+    "monorepo_main_committed": "2026-12-19T19:33:44+07:00",
+    "assembled": "2026-12-19",
+    "how": "site/src/lib/contracts/public-spec.ts at that sha, run under Node, with operations.ts isNotMounted() forced to false so x-not-mounted operations stay in. Everything else (x-internal, x-docs, /internal, NEVER_DOCUMENTED) is filtered as the site filters it.",
+    "why": "The four SDKs ship the SlipExports surface with a \"Not available yet\" notice per contracts/verify's x-not-mounted plan, so the vendored document has to carry its types. The served https://checkslip.com/openapi.json stays trimmed (pm h-mx6gkl0n175893).",
+    "rule": "Never hand-edit this file. Replace it wholesale by re-running the same assembly at a pinned monorepo main sha, and record that sha here. pm GO h-mxueof4hcb52f6.",
+    "stale_after_days": 7,
+    "staleness": "CI warns when monorepo_main_committed is more than stale_after_days old, so a dated copy cannot stay green unnoticed (pm h-mxuf1zjtb4f9f7). The date is recorded here because CI has no monorepo checkout to ask."
+  },
   "servers": [
     {
       "url": "https://api.checkslip.com"
@@ -3852,8 +3863,7 @@
               }
             }
           }
-        },
-        "x-not-mounted": true
+        }
       }
     },
     "/api/slips/exports/{export_id}": {
@@ -4021,8 +4031,7 @@
               }
             }
           }
-        },
-        "x-not-mounted": true
+        }
       }
     },
     "/api/slips/exports/{export_id}/parts/{part}": {
@@ -4213,8 +4222,7 @@
               }
             }
           }
-        },
-        "x-not-mounted": true
+        }
       }
     },
     "/api/slips/lookup": {
@@ -7385,6 +7393,7 @@
               "PACKAGE_NOT_FOUND",
               "CHARGE_NOT_FOUND",
               "PACKAGE_NOT_FOR_SALE",
+              "DISCOUNT_CODE_NOT_USABLE",
               "ORDER_PENDING",
               "ORDER_ALREADY_PAID",
               "ORDER_CANCELLED",
@@ -8823,29 +8832,35 @@
             ]
           },
           "discount": {
-            "description": "The campaign discount already taken off the order's `amount`, fixed when the order was made. `discount.amount` is how much less than the price on sale at that time, and `discount.percent` is what share of that price it took off. Do not take it off `amount` again: `amount` is what the order asks for. Absent when the order has no discount.",
+            "description": "The campaign discount or discount code already taken off the order's `amount`, fixed when the order was made. `discount.amount` is how much less than the price on sale at that time, and `discount.percent` is what share of that price it took off; a code of a fixed amount has no `percent`. Do not take it off `amount` again: `amount` is what the order asks for. Absent when the order has no discount.",
             "x-checkslip-th": {
-              "description": "ส่วนลดแคมเปญที่หักออกจากยอดของคำสั่งซื้อ (amount) ไปแล้ว ตรึงไว้ตอนเปิดคำสั่งซื้อ · discount.amount คือจำนวนเงินที่ลดไปจากราคาที่ขายอยู่ตอนนั้น และ discount.percent คือกี่เปอร์เซ็นต์ของราคานั้น · อย่าหักออกจาก amount อีก เพราะ amount คือยอดที่คำสั่งซื้อเรียกเก็บ · ไม่มีค่านี้ = คำสั่งซื้อนี้ไม่มีส่วนลด"
+              "description": "ส่วนลดแคมเปญหรือโค้ดส่วนลดที่หักออกจากยอดของคำสั่งซื้อ (amount) ไปแล้ว ตรึงไว้ตอนเปิดคำสั่งซื้อ · discount.amount คือจำนวนเงินที่ลดไปจากราคาที่ขายอยู่ตอนนั้น และ discount.percent คือกี่เปอร์เซ็นต์ของราคานั้น ถ้าเป็นโค้ดแบบลดเป็นจำนวนเงินจะไม่มี percent · อย่าหักออกจาก amount อีก เพราะ amount คือยอดที่คำสั่งซื้อเรียกเก็บ · ไม่มีค่านี้ = คำสั่งซื้อนี้ไม่มีส่วนลด"
             },
             "type": "object",
             "required": [
               "id",
-              "percent",
               "amount"
             ],
             "properties": {
               "id": {
-                "description": "The id of the campaign discount this order used. Orders that used the same discount carry the same id.",
+                "description": "The id of the campaign discount or discount code this order used. Orders that used the same discount carry the same id.",
                 "x-checkslip-th": {
-                  "description": "id ของส่วนลดแคมเปญที่คำสั่งซื้อนี้ใช้ · คำสั่งซื้อที่ใช้ส่วนลดเดียวกันมี id นี้เหมือนกัน"
+                  "description": "id ของส่วนลดแคมเปญหรือโค้ดส่วนลดที่คำสั่งซื้อนี้ใช้ · คำสั่งซื้อที่ใช้ส่วนลดเดียวกันมี id นี้เหมือนกัน"
                 },
                 "type": "string",
                 "format": "uuid"
               },
-              "percent": {
-                "description": "The percent taken off the price on sale when the order was made.",
+              "code": {
+                "description": "The discount code this order used, in upper case. Absent when the discount is a campaign discount.",
                 "x-checkslip-th": {
-                  "description": "ลดกี่เปอร์เซ็นต์จากราคาที่ขายอยู่ตอนเปิดคำสั่งซื้อ"
+                  "description": "โค้ดส่วนลดที่ใช้กับคำสั่งซื้อนี้ (ตัวพิมพ์ใหญ่) · ไม่มีค่านี้ = เป็นส่วนลดแคมเปญ"
+                },
+                "type": "string"
+              },
+              "percent": {
+                "description": "The percent taken off the price on sale when the order was made. Absent when the discount is a code of a fixed amount.",
+                "x-checkslip-th": {
+                  "description": "ลดกี่เปอร์เซ็นต์จากราคาที่ขายอยู่ตอนเปิดคำสั่งซื้อ · ไม่มีค่านี้ = เป็นโค้ดส่วนลดแบบลดเป็นจำนวนเงิน"
                 },
                 "type": "integer",
                 "minimum": 1,

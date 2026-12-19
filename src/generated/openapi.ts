@@ -825,7 +825,7 @@ export interface components {
         "billing.Problem": {
             action?: string;
             /** @enum {string} */
-            code: "PHONE_NOT_VERIFIED" | "BILLING_INFO_REQUIRED" | "ORDER_NOT_FOUND" | "RECEIPT_NOT_FOUND" | "PACKAGE_NOT_FOUND" | "CHARGE_NOT_FOUND" | "PACKAGE_NOT_FOR_SALE" | "ORDER_PENDING" | "ORDER_ALREADY_PAID" | "ORDER_CANCELLED" | "NO_CREDIT" | "CAMPAIGN_DAILY_LIMIT" | "CREDIT_EXPIRED" | "PAYMENTS_UNAVAILABLE" | "BAD_SIGNATURE" | "DEADLINE_PASSED" | "HOLD_NOT_ACTIVE" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "NOT_VIA_API_KEY" | "NOT_A_SERVICE" | "STEP_UP_REQUIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_FLIGHT" | "RATE_LIMITED" | "CREDIT_UNAVAILABLE" | "STEP_UP_UNAVAILABLE" | "FORBIDDEN" | "INTERNAL";
+            code: "PHONE_NOT_VERIFIED" | "BILLING_INFO_REQUIRED" | "ORDER_NOT_FOUND" | "RECEIPT_NOT_FOUND" | "PACKAGE_NOT_FOUND" | "CHARGE_NOT_FOUND" | "PACKAGE_NOT_FOR_SALE" | "DISCOUNT_CODE_NOT_USABLE" | "ORDER_PENDING" | "ORDER_ALREADY_PAID" | "ORDER_CANCELLED" | "NO_CREDIT" | "CAMPAIGN_DAILY_LIMIT" | "CREDIT_EXPIRED" | "PAYMENTS_UNAVAILABLE" | "BAD_SIGNATURE" | "DEADLINE_PASSED" | "HOLD_NOT_ACTIVE" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "NOT_VIA_API_KEY" | "NOT_A_SERVICE" | "STEP_UP_REQUIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_FLIGHT" | "RATE_LIMITED" | "CREDIT_UNAVAILABLE" | "STEP_UP_UNAVAILABLE" | "FORBIDDEN" | "INTERNAL";
             detail?: string;
             errors?: {
                 /**
@@ -1186,17 +1186,19 @@ export interface components {
             /** Format: date-time */
             created_at: string;
             credits: number;
-            /** @description The campaign discount already taken off the order's `amount`, fixed when the order was made. `discount.amount` is how much less than the price on sale at that time, and `discount.percent` is what share of that price it took off. Do not take it off `amount` again: `amount` is what the order asks for. Absent when the order has no discount. */
+            /** @description The campaign discount or discount code already taken off the order's `amount`, fixed when the order was made. `discount.amount` is how much less than the price on sale at that time, and `discount.percent` is what share of that price it took off; a code of a fixed amount has no `percent`. Do not take it off `amount` again: `amount` is what the order asks for. Absent when the order has no discount. */
             discount?: {
                 /** @description How much less the order asks because of this discount, VAT included when the order has VAT. The price after the discount is rounded down to whole baht, so this can be slightly more than `percent` of the price. It is already taken off the order's `amount`; do not take it off again. */
                 amount: components["schemas"]["Money"];
+                /** @description The discount code this order used, in upper case. Absent when the discount is a campaign discount. */
+                code?: string;
                 /**
                  * Format: uuid
-                 * @description The id of the campaign discount this order used. Orders that used the same discount carry the same id.
+                 * @description The id of the campaign discount or discount code this order used. Orders that used the same discount carry the same id.
                  */
                 id: string;
-                /** @description The percent taken off the price on sale when the order was made. */
-                percent: number;
+                /** @description The percent taken off the price on sale when the order was made. Absent when the discount is a code of a fixed amount. */
+                percent?: number;
             };
             /** Format: uuid */
             id: string;
