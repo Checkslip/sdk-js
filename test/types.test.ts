@@ -12,6 +12,7 @@ const WITHDRAWN = [
   "source_domain",
   "redactions",
   "causation_id",
+  "assurance",
 ];
 
 describe("generated types", () => {
