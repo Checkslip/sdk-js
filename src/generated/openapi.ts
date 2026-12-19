@@ -1073,26 +1073,47 @@ export interface components {
             type: components["schemas"]["EventType"];
         };
         EvidenceExport: {
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the file was requested.
+             */
             created_at: string;
             created_by?: components["schemas"]["ExportCreator"];
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description The file is deleted after this time, while the manifest stays; download it before then. null until it is READY.
+             */
             expires_at?: string | null;
             export_id: components["schemas"]["RecordId"];
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The first UTC day of the requested range, included.
+             */
             from_day: string;
+            /** @description A summary of the file (record count, sha256 and size) to check that a download is whole. null until it is READY. */
             manifest?: components["schemas"]["ExportManifest"] | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the file was finished. null until it is READY.
+             */
             ready_at?: string | null;
-            /** @enum {string} */
+            /**
+             * @description QUEUED = waiting its turn · RUNNING = being built · READY = ready to download · FAILED = could not be built; request a new file with a new Idempotency-Key · EXPIRED = the file was deleted after expires_at; the manifest still shows, the file can no longer be downloaded.
+             * @enum {string}
+             */
             status: "QUEUED" | "RUNNING" | "READY" | "FAILED" | "EXPIRED";
+            /** @description What the file holds. Today the only choice is the account activity (AUDIT_EVENTS). */
             streams: components["schemas"]["ExportStream"][];
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The last UTC day of the requested range, included.
+             */
             to_day: string;
         };
         /** @enum {string} */
         ExportColumn: "request_id" | "outcome" | "status" | "checked_at" | "channel" | "api_key_id" | "client_reference" | "duplicate_of.request_id" | "charge_confirmed" | "charged" | "free_reason" | "slip.trans_ref" | "slip.transferred_at" | "slip.amount.satang" | "slip.amount.currency" | "slip.sender.bank.code" | "slip.sender.bank.bot_code" | "slip.sender.name_th" | "slip.sender.name_en" | "slip.sender.account" | "slip.receiver.bank.code" | "slip.receiver.bank.bot_code" | "slip.receiver.name_th" | "slip.receiver.name_en" | "slip.receiver.account";
         ExportCreator: {
+            /** @description Who asked, as an opaque string: compare it as text, never parse it. USER = the user id. API_KEY = the API key id as the web app shows it. Other types: null or an opaque id. */
             id?: string | null;
             type: components["schemas"]["ActorType"];
         };
@@ -1106,12 +1127,22 @@ export interface components {
             manifest: components["schemas"]["ExportManifest"];
         };
         ExportManifest: {
-            /** @constant */
+            /**
+             * @description The version of the file layout. A new value means the lines of the file changed shape.
+             * @constant
+             */
             format: "checkslip-audit-export/3";
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description The number of records in the file: the lines before the manifest line.
+             */
             record_count: number;
+            /** @description The SHA-256 of every file byte before the manifest line, to check that a download is whole and unchanged. The same value comes in the Repr-Digest header of the download. */
             sha256: components["schemas"]["Sha256Hex"];
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description The size in bytes of the file before the manifest line (the same bytes the sha256 covers).
+             */
             size_bytes: number;
         };
         ExportRequest: {
