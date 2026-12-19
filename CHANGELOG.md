@@ -5,6 +5,17 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.14.0](https://github.com/Checkslip/sdk-js/compare/v0.13.2...v0.14.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* billing.Problem.code no longer lists CHARGE_NOT_FOUND, CREDIT_UNAVAILABLE, DEADLINE_PASSED or HOLD_NOT_ACTIVE. No route a customer calls returns them; they answer calls between our own services, which is why the public document stopped listing them. Only code that names components["schemas"]["billing.Problem"]["code"] and assigns one of the four stops compiling: TS2820. The exported Problem.code is string and is unaffected.
+
+### Bug Fixes
+
+* billing.Problem.code drops four internal-only codes ([320c028](https://github.com/Checkslip/sdk-js/commit/320c0287d6ec589a9662154babf3446bf8b1fea8))
+
 ## [0.13.2](https://github.com/Checkslip/sdk-js/compare/v0.13.1...v0.13.2) (2026-12-19)
 
 
