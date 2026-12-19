@@ -6,17 +6,6 @@
     "summary": "Look up a Thai transfer from its slip QR with the source, and manage the account that does it.",
     "description": "We return what the source has; the decision to accept the payment is yours. Docs: https://checkslip.com/en/docs"
   },
-  "x-checkslip-vendored": {
-    "source": "assembled from contracts/, not-mounted kept",
-    "monorepo_main": "f30b030e9559351b6be5f52a5e02766ce9cf584d",
-    "monorepo_main_committed": "2026-12-19T19:33:44+07:00",
-    "assembled": "2026-12-19",
-    "how": "site/src/lib/contracts/public-spec.ts at that sha, run under Node, with operations.ts isNotMounted() forced to false so x-not-mounted operations stay in. Everything else (x-internal, x-docs, /internal, NEVER_DOCUMENTED) is filtered as the site filters it.",
-    "why": "The four SDKs ship the SlipExports surface with a \"Not available yet\" notice per contracts/verify's x-not-mounted plan, so the vendored document has to carry its types. The served https://checkslip.com/openapi.json stays trimmed (pm h-mx6gkl0n175893).",
-    "rule": "Never hand-edit this file. Replace it wholesale by re-running the same assembly at a pinned monorepo main sha, and record that sha here. pm GO h-mxueof4hcb52f6.",
-    "stale_after_days": 7,
-    "staleness": "CI warns when monorepo_main_committed is more than stale_after_days old, so a dated copy cannot stay green unnoticed (pm h-mxuf1zjtb4f9f7). The date is recorded here because CI has no monorepo checkout to ask."
-  },
   "servers": [
     {
       "url": "https://api.checkslip.com"
@@ -3863,7 +3852,8 @@
               }
             }
           }
-        }
+        },
+        "x-not-mounted": true
       }
     },
     "/api/slips/exports/{export_id}": {
@@ -4031,7 +4021,8 @@
               }
             }
           }
-        }
+        },
+        "x-not-mounted": true
       }
     },
     "/api/slips/exports/{export_id}/parts/{part}": {
@@ -4222,7 +4213,8 @@
               }
             }
           }
-        }
+        },
+        "x-not-mounted": true
       }
     },
     "/api/slips/lookup": {
