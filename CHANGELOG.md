@@ -5,6 +5,18 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.13.0](https://github.com/Checkslip/sdk-js/compare/v0.12.1...v0.13.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **billing:** Order["discount"].percent is now optional, so reading it as a plain number no longer compiles (TS2322 on assignment, TS18048 in arithmetic). A discount code of a fixed amount sends no percent at all.
+
+### Bug Fixes
+
+* **billing:** a fixed-amount discount code sends no percent ([059171e](https://github.com/Checkslip/sdk-js/commit/059171ee61b6d4a066d9b2603425d0261f3f2b4c))
+* **billing:** rebuild the vendored document with the repo's own script ([8317f75](https://github.com/Checkslip/sdk-js/commit/8317f7545f6feb5b4ed7aed81a4560eb4c1ce918))
+
 ## [0.12.1](https://github.com/Checkslip/sdk-js/compare/v0.12.0...v0.12.1) (2026-12-19)
 
 
