@@ -8367,6 +8367,10 @@
             "$ref": "#/components/schemas/RecordId"
           },
           "status": {
+            "description": "QUEUED = waiting its turn · RUNNING = being built · READY = ready to download · FAILED = could not be built; request a new file with a new Idempotency-Key · EXPIRED = the file was deleted after expires_at; the manifest still shows, the file can no longer be downloaded.",
+            "x-checkslip-th": {
+              "description": "QUEUED = รอคิว · RUNNING = กำลังสร้าง · READY = พร้อมดาวน์โหลด · FAILED = สร้างไม่สำเร็จ ให้ขอไฟล์ใหม่ด้วย Idempotency-Key ค่าใหม่ · EXPIRED = ไฟล์ถูกลบแล้วเพราะเลย expires_at ยังดู manifest ได้ แต่ดาวน์โหลดไม่ได้"
+            },
             "type": "string",
             "enum": [
               "QUEUED",
@@ -8377,20 +8381,36 @@
             ]
           },
           "from_day": {
+            "description": "The first UTC day of the requested range, included.",
+            "x-checkslip-th": {
+              "description": "วันแรกของช่วงตามเวลา UTC ที่ขอไว้ นับรวมวันนี้ด้วย"
+            },
             "type": "string",
             "format": "date"
           },
           "to_day": {
+            "description": "The last UTC day of the requested range, included.",
+            "x-checkslip-th": {
+              "description": "วันสุดท้ายของช่วงตามเวลา UTC ที่ขอไว้ นับรวมวันนี้ด้วย"
+            },
             "type": "string",
             "format": "date"
           },
           "streams": {
+            "description": "What the file holds. Today the only choice is the account activity (AUDIT_EVENTS).",
+            "x-checkslip-th": {
+              "description": "สิ่งที่อยู่ในไฟล์ ตอนนี้มีอย่างเดียวคือกิจกรรมของบัญชี (AUDIT_EVENTS)"
+            },
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExportStream"
             }
           },
           "created_at": {
+            "description": "When the file was requested.",
+            "x-checkslip-th": {
+              "description": "เวลาที่ขอไฟล์นี้"
+            },
             "type": "string",
             "format": "date-time"
           },
@@ -8398,6 +8418,10 @@
             "$ref": "#/components/schemas/ExportCreator"
           },
           "ready_at": {
+            "description": "When the file was finished. null until it is READY.",
+            "x-checkslip-th": {
+              "description": "เวลาที่ไฟล์สร้างเสร็จ เป็น null จนกว่าจะเป็น READY"
+            },
             "type": [
               "string",
               "null"
@@ -8405,6 +8429,10 @@
             "format": "date-time"
           },
           "expires_at": {
+            "description": "The file is deleted after this time, while the manifest stays; download it before then. null until it is READY.",
+            "x-checkslip-th": {
+              "description": "หลังเวลานี้ไฟล์จะถูกลบ แต่ manifest ยังอยู่ ดาวน์โหลดเก็บไว้ก่อนเวลานี้ · เป็น null จนกว่าจะเป็น READY"
+            },
             "type": [
               "string",
               "null"
@@ -8412,6 +8440,10 @@
             "format": "date-time"
           },
           "manifest": {
+            "description": "A summary of the file (record count, sha256 and size) to check that a download is whole. null until it is READY.",
+            "x-checkslip-th": {
+              "description": "สรุปของไฟล์ (จำนวนรายการ ค่า sha256 และขนาด) ใช้ตรวจว่าไฟล์ที่ดาวน์โหลดมาครบ · เป็น null จนกว่าจะเป็น READY"
+            },
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ExportManifest"
@@ -8463,6 +8495,10 @@
             "$ref": "#/components/schemas/ActorType"
           },
           "id": {
+            "description": "Who asked, as an opaque string: compare it as text, never parse it. USER = the user id. API_KEY = the API key id as the web app shows it. Other types: null or an opaque id.",
+            "x-checkslip-th": {
+              "description": "รหัสของผู้ขอ เป็นข้อความที่ต้องเทียบตรงตัว ห้ามแยกส่วนหรือแปลงค่า · USER = รหัสผู้ใช้ · API_KEY = รหัส API key แบบที่เว็บแอปแสดง · แบบอื่นเป็น null หรือรหัสที่ห้ามตีความ"
+            },
             "type": [
               "string",
               "null"
@@ -8514,15 +8550,27 @@
         ],
         "properties": {
           "format": {
+            "description": "The version of the file layout. A new value means the lines of the file changed shape.",
+            "x-checkslip-th": {
+              "description": "รุ่นของรูปแบบไฟล์ ถ้าค่านี้เปลี่ยน แปลว่ารูปแบบบรรทัดในไฟล์เปลี่ยน"
+            },
             "type": "string",
             "const": "checkslip-audit-export/3"
           },
           "record_count": {
+            "description": "The number of records in the file: the lines before the manifest line.",
+            "x-checkslip-th": {
+              "description": "จำนวนรายการในไฟล์ คือจำนวนบรรทัดก่อนบรรทัด manifest"
+            },
             "type": "integer",
             "format": "int64",
             "minimum": 0
           },
           "sha256": {
+            "description": "The SHA-256 of every file byte before the manifest line, to check that a download is whole and unchanged. The same value comes in the Repr-Digest header of the download.",
+            "x-checkslip-th": {
+              "description": "ค่า SHA-256 ของทุกไบต์ในไฟล์ก่อนบรรทัด manifest ใช้ตรวจว่าไฟล์ที่ดาวน์โหลดมาครบและไม่ถูกแก้ ค่าเดียวกับ header Repr-Digest ตอนดาวน์โหลด"
+            },
             "allOf": [
               {
                 "$ref": "#/components/schemas/Sha256Hex"
@@ -8530,6 +8578,10 @@
             ]
           },
           "size_bytes": {
+            "description": "The size in bytes of the file before the manifest line (the same bytes the sha256 covers).",
+            "x-checkslip-th": {
+              "description": "ขนาดเป็นไบต์ของไฟล์ส่วนก่อนบรรทัด manifest (ส่วนเดียวกับที่ sha256 คำนวณ)"
+            },
             "type": "integer",
             "format": "int64"
           }
