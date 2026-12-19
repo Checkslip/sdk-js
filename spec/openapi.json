@@ -7639,14 +7639,26 @@
         ],
         "properties": {
           "from_day": {
+            "description": "The first UTC day of the range, included. It must be a closed day.",
+            "x-checkslip-th": {
+              "description": "วันแรกของช่วงตามเวลา UTC นับรวมวันนี้ด้วย ต้องเป็นวันที่ปิดแล้ว"
+            },
             "type": "string",
             "format": "date"
           },
           "to_day": {
+            "description": "The last UTC day of the range, included. It must be a closed day and not before from_day. A range is at most 31 days, counting both from_day and to_day; for a longer period, request several files.",
+            "x-checkslip-th": {
+              "description": "วันสุดท้ายของช่วงตามเวลา UTC นับรวมวันนี้ด้วย ต้องเป็นวันที่ปิดแล้ว และไม่ก่อน from_day · ช่วงหนึ่งยาวได้ไม่เกิน 31 วัน นับทั้ง from_day และ to_day ถ้ายาวกว่านั้นให้แบ่งขอเป็นหลายไฟล์"
+            },
             "type": "string",
             "format": "date"
           },
           "streams": {
+            "description": "What the file holds. Today the only choice is the account activity (AUDIT_EVENTS); you may leave it out.",
+            "x-checkslip-th": {
+              "description": "สิ่งที่ใส่ในไฟล์ ตอนนี้มีอย่างเดียวคือกิจกรรมของบัญชี (AUDIT_EVENTS) ไม่ส่งช่องนี้ก็ได้"
+            },
             "type": "array",
             "uniqueItems": true,
             "minItems": 1,
@@ -7658,6 +7670,10 @@
             ]
           },
           "step_up_proof": {
+            "description": "Send it only when the request comes through the Checkslip assistant: the proof you get after confirming your password (action AUDIT_EXPORT). Other requests do not need it, and it is ignored there. A proof works once and only for AUDIT_EXPORT: sending the same proof again, or a proof made for another action, answers 403 STEP_UP_REQUIRED, and you confirm your password again.",
+            "x-checkslip-th": {
+              "description": "ต้องส่งเฉพาะเมื่อขอผ่านผู้ช่วย Checkslip คือหลักฐานที่ได้หลังยืนยันรหัสผ่าน (action AUDIT_EXPORT) ขอทางอื่นไม่ต้องส่ง และถ้าส่งมาจะไม่ถูกใช้ · หลักฐานหนึ่งใช้ได้ครั้งเดียวและใช้ได้กับ AUDIT_EXPORT เท่านั้น ส่งหลักฐานเดิมซ้ำ หรือส่งหลักฐานที่ได้มาสำหรับ action อื่น จะตอบ 403 STEP_UP_REQUIRED ต้องยืนยันรหัสผ่านใหม่"
+            },
             "type": "string",
             "maxLength": 2048
           }

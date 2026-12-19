@@ -214,7 +214,12 @@ if (check) {
     // four times and reads like a false alarm. Today's refresh is exactly
     // that: same operations, same schemas, different sentences.
     const changedText = (a, b, path = "", acc = []) => {
-      if (typeof a === "string" && typeof b === "string") {
+      // One side, not both: a description that was added or taken away has a
+      // string on one side and nothing on the other, and asking for two
+      // strings let every such change fall through both branches and report
+      // "nowhere". The four CreateExportRequest fields going from no text to
+      // their customer words is exactly that case.
+      if (typeof a === "string" || typeof b === "string") {
         if (a !== b) acc.push(path || "(root)");
       } else if (a && b && typeof a === "object" && typeof b === "object") {
         for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
