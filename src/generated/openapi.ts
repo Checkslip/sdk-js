@@ -825,7 +825,7 @@ export interface components {
         "billing.Problem": {
             action?: string;
             /** @enum {string} */
-            code: "PHONE_NOT_VERIFIED" | "BILLING_INFO_REQUIRED" | "ORDER_NOT_FOUND" | "RECEIPT_NOT_FOUND" | "PACKAGE_NOT_FOUND" | "CHARGE_NOT_FOUND" | "PACKAGE_NOT_FOR_SALE" | "DISCOUNT_CODE_NOT_USABLE" | "ORDER_PENDING" | "ORDER_ALREADY_PAID" | "ORDER_CANCELLED" | "NO_CREDIT" | "CAMPAIGN_DAILY_LIMIT" | "CREDIT_EXPIRED" | "PAYMENTS_UNAVAILABLE" | "BAD_SIGNATURE" | "DEADLINE_PASSED" | "HOLD_NOT_ACTIVE" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "NOT_VIA_API_KEY" | "NOT_A_SERVICE" | "STEP_UP_REQUIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_FLIGHT" | "RATE_LIMITED" | "CREDIT_UNAVAILABLE" | "STEP_UP_UNAVAILABLE" | "FORBIDDEN" | "INTERNAL";
+            code: "PHONE_NOT_VERIFIED" | "BILLING_INFO_REQUIRED" | "ORDER_NOT_FOUND" | "RECEIPT_NOT_FOUND" | "PACKAGE_NOT_FOUND" | "PACKAGE_NOT_FOR_SALE" | "DISCOUNT_CODE_NOT_USABLE" | "ORDER_PENDING" | "ORDER_ALREADY_PAID" | "ORDER_CANCELLED" | "NO_CREDIT" | "CAMPAIGN_DAILY_LIMIT" | "CREDIT_EXPIRED" | "PAYMENTS_UNAVAILABLE" | "BAD_SIGNATURE" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "NOT_VIA_API_KEY" | "NOT_A_SERVICE" | "STEP_UP_REQUIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_FLIGHT" | "RATE_LIMITED" | "STEP_UP_UNAVAILABLE" | "FORBIDDEN" | "INTERNAL";
             detail?: string;
             errors?: {
                 /**
@@ -1081,7 +1081,7 @@ export interface components {
             created_by?: components["schemas"]["ExportCreator"];
             /**
              * Format: date-time
-             * @description The file is deleted after this time, while the manifest stays; download it before then. null until it is READY.
+             * @description The file is deleted after this time, while the manifest stays; download it before then. null until it is READY, and stays null for a FAILED file.
              */
             expires_at?: string | null;
             export_id: components["schemas"]["RecordId"];
@@ -1090,11 +1090,11 @@ export interface components {
              * @description The first UTC day of the requested range, included.
              */
             from_day: string;
-            /** @description A summary of the file (record count, sha256 and size) to check that a download is whole. null until it is READY. */
+            /** @description A summary of the file (record count, sha256 and size) to check that a download is whole. null until it is READY, and stays null for a FAILED file. */
             manifest?: components["schemas"]["ExportManifest"] | null;
             /**
              * Format: date-time
-             * @description When the file was finished. null until it is READY.
+             * @description When the file was finished. null until it is READY, and stays null for a FAILED file.
              */
             ready_at?: string | null;
             /**
