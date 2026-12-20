@@ -82,7 +82,7 @@ const check = await checkslip.slips.lookup({ image: form.get("slip") as File });
 | `DUPLICATE` | This account already looked this transfer up and found it, within the time we keep transfer references · `duplicate_of` points to the check that found it                                                                                                                | 0           |
 | `PENDING`   | Not in use yet. A lookup is answered in one call, so when the source does not show the transfer, or does not give a usable answer, the API answers with a 503 `UNAVAILABLE` error and does not look again. The value stays in the type, so existing code still compiles. | 0           |
 
-These are normal results, so the SDK returns them instead of throwing. Problems with the request itself, such as an unreadable QR code, come back as errors (see below). The full list is at [checkslip.com/docs/outcomes](https://checkslip.com/en/docs/outcomes).
+These are normal results, so the SDK returns them instead of throwing. Problems with the request itself, such as `INVALID_QR`, come back as errors (see below). The full list is at [checkslip.com/docs/outcomes](https://checkslip.com/en/docs/outcomes).
 
 ## Errors
 
@@ -105,7 +105,7 @@ try {
   await checkslip.slips.lookup({ qr });
 } catch (err) {
   if (err instanceof UnprocessableEntityError && err.code === "INVALID_QR") {
-    // The text is not a slip QR code. Ask the customer for another photo.
+    // No QR of a slip we can look up. Another photo helps only if the QR was cut off.
   } else if (err instanceof InsufficientCreditError) {
     // Top up credits.
   } else if (err instanceof RateLimitError) {
