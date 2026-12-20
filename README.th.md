@@ -80,7 +80,7 @@ const check = await checkslip.slips.lookup({ image: form.get("slip") as File });
 | `DUPLICATE` | บัญชีนี้เคยดึงข้อมูลแล้วพบรายการนี้ ภายในช่วงที่เราเก็บเลขอ้างอิงรายการไว้ · `duplicate_of` ชี้ไปที่การตรวจครั้งที่พบ                                                                                            | 0        |
 | `PENDING`   | ยังไม่เปิดใช้ · การตรวจสอบรายการโอนกับต้นทางจบในครั้งเดียว ถ้าต้นทางไม่แสดงรายการ ณ เวลาที่ถาม หรือไม่ให้คำตอบที่ใช้ได้ API จะตอบ error 503 `UNAVAILABLE` และไม่ตรวจซ้ำ · ค่านี้ยังอยู่ใน type โค้ดเดิมจึงยัง compile ได้ | 0        |
 
-ทั้งหมดนี้เป็นผลลัพธ์ปกติ ไลบรารีจึงคืนค่ากลับมาโดยไม่ throw ส่วนกรณีที่คำขอมีปัญหา เช่น อ่าน QR ไม่ได้ จะ throw เป็น error (ดูหัวข้อถัดไป) รายการผลทั้งหมดอยู่ที่ [checkslip.com/docs/outcomes](https://checkslip.com/docs/outcomes)
+ทั้งหมดนี้เป็นผลลัพธ์ปกติ ไลบรารีจึงคืนค่ากลับมาโดยไม่ throw ส่วนกรณีที่คำขอมีปัญหา เช่น `INVALID_QR` จะ throw เป็น error (ดูหัวข้อถัดไป) รายการผลทั้งหมดอยู่ที่ [checkslip.com/docs/outcomes](https://checkslip.com/docs/outcomes)
 
 ## Error
 
@@ -103,7 +103,7 @@ try {
   await checkslip.slips.lookup({ qr });
 } catch (err) {
   if (err instanceof UnprocessableEntityError && err.code === "INVALID_QR") {
-    // ข้อความนี้ไม่ใช่ QR ของสลิป ขอรูปใหม่จากลูกค้า
+    // ไม่มี QR ของสลิปที่ดึงข้อมูลได้ ขอรูปใหม่ช่วยได้เฉพาะตอน QR บนรูปไม่ครบ
   } else if (err instanceof InsufficientCreditError) {
     // เติมเครดิต
   } else if (err instanceof RateLimitError) {
