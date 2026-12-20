@@ -500,7 +500,7 @@ export interface paths {
         };
         /**
          * Get credit usage
-         * @description Returns how many lookups were made, how many took a credit and how many did not, with a count per reason such as free_not_found or free_too_old, per day or per month in Thailand time (interval=DAY or MONTH). A day or month with no lookups is returned as zero, not skipped. One request covers at most 92 days or 24 months. A lookup counts on the day its credit was settled (settled_at), not the day it was sent. The two are usually seconds apart, so a lookup near midnight can land on the next day. The counts trail real time by about 1 minute (see as_of); for each lookup as it happens, use the lookup history (it needs slip:read). Reading usage uses no credit. Needs an API key with usage:read.
+         * @description Returns how many lookups were made, how many took a credit and how many did not, with a count per reason such as free_not_found or free_too_old, per day or per month in Thailand time (interval=DAY or MONTH). from and to are dates (YYYY-MM-DD) in Thailand time, and both days are included. A day or month with no lookups is returned as zero, not skipped. One request covers at most 92 days or 24 months. A lookup counts on the day its credit was settled (settled_at), not the day it was sent. The two are usually seconds apart, so a lookup near midnight can land on the next day. The counts trail real time by about 1 minute (see as_of); for each lookup as it happens, use the lookup history (it needs slip:read). Reading usage uses no credit. Needs an API key with usage:read.
          */
         get: operations["getUsage"];
         put?: never;
@@ -1687,33 +1687,64 @@ export interface components {
         TimePrecision: "SECOND" | "MINUTE";
         TransRef: string;
         Usage: {
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description The counts include lookups settled up to this time; later ones are not counted yet. It usually trails real time by about 1 minute.
+             */
             as_of: string;
+            /** @description One bucket per day (DAY) or month (MONTH), oldest first, every bucket from `from` through `to`. A bucket with no lookups holds zeros. */
             buckets: ({
-                /** Format: date */
+                /**
+                 * Format: date
+                 * @description The first day of the bucket, in Thailand time. For MONTH it is always the 1st of the month, even when from is not; the first and last buckets count only the days from `from` through `to`.
+                 */
                 start: string;
             } & components["schemas"]["UsageCounts"])[];
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The first day of the range as you sent it, in Thailand time. This day is included.
+             */
             from: string;
-            /** @enum {string} */
+            /**
+             * @description The bucket size you asked for: DAY for days, MONTH for months.
+             * @enum {string}
+             */
             interval: "DAY" | "MONTH";
-            /** @constant */
+            /**
+             * @description Always Asia/Bangkok: every day and month in this answer is in Thailand time (UTC+7).
+             * @constant
+             */
             timezone: "Asia/Bangkok";
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The last day of the range as you sent it, in Thailand time. This day is included.
+             */
             to: string;
+            /** @description The sum of all buckets. */
             totals: components["schemas"]["UsageCounts"];
         };
         UsageCounts: {
+            /** @description Lookups that took a credit, 1 each. Only the outcome Found (FOUND) takes one. */
             charged: number;
+            /** @description Lookups settled in this period. It equals charged plus every count that starts with free_. */
             checks: number;
+            /** @description Not charged: the outcome was Duplicate (DUPLICATE). */
             free_duplicate: number;
+            /** @description Not charged: the outcome was Unreadable file (INVALID_FILE). */
             free_invalid_file: number;
+            /** @description Not charged: the outcome was Invalid QR (INVALID_QR). */
             free_invalid_qr: number;
+            /** @description Not charged: the outcome was Not found (NOT_FOUND). */
             free_not_found: number;
+            /** @description Not charged, with no reason given (OTHER). */
             free_other: number;
+            /** @description Not charged: the outcome was QR mismatch (QR_TAMPERED). */
             free_qr_tampered: number;
+            /** @description Not charged because our system failed (SYSTEM_ERROR), and no credit will be taken later. */
             free_system_error: number;
+            /** @description Not charged: the outcome was Too old (TOO_OLD). */
             free_too_old: number;
+            /** @description Not charged: the outcome was Unavailable (UNAVAILABLE). */
             free_unavailable: number;
         };
         "verify.Money": {
@@ -3585,8 +3616,11 @@ export interface operations {
     getUsage: {
         parameters: {
             query: {
+                /** @description The first day of the range (YYYY-MM-DD) in Thailand time. This day is included. */
                 from: string;
+                /** @description DAY splits the counts by day, MONTH by month. Without it you get DAY. */
                 interval?: "DAY" | "MONTH";
+                /** @description The last day of the range (YYYY-MM-DD) in Thailand time. This day is included. */
                 to: string;
             };
             header?: {
