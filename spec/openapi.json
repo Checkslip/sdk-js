@@ -1360,7 +1360,7 @@
       "get": {
         "operationId": "listSupportedBanks",
         "summary": "List supported banks and wallets",
-        "description": "The banks whose transfers we can look up, and how many days back, with the supported wallets listed apart in wallets. No API key needed. The list changes only when a bank or a wallet is added.",
+        "description": "The banks whose transfers we can look up, and how many days back, with the supported wallets listed separately in wallets. No API key needed. The list changes only when a bank or a wallet is added.",
         "x-checkslip-th": {
           "summary": "ดูธนาคารและวอลเล็ทที่รองรับ",
           "description": "แสดงธนาคารที่เราดึงข้อมูลรายการโอนได้ และดูย้อนหลังได้กี่วัน พร้อมวอลเล็ทที่รองรับแยกไว้ใน wallets · เรียกได้โดยไม่ต้องใช้ API key · รายการนี้เปลี่ยนเมื่อเพิ่มธนาคารหรือวอลเล็ทเท่านั้น"
@@ -4705,7 +4705,7 @@
                   "INVALID_QR": {
                     "value": {
                       "type": "https://checkslip.com/problems/invalid-qr",
-                      "title": "อ่าน QR ไม่ได้",
+                      "title": "ไม่มี QR สลิปที่ดึงข้อมูลได้",
                       "status": 422,
                       "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
                       "code": "INVALID_QR"
@@ -9980,9 +9980,9 @@
             "$ref": "#/components/schemas/ClientReference"
           },
           "slip": {
-            "description": "The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the source shows them (a field the source does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the QR could not be read or the file could not be used (INVALID_QR, INVALID_FILE). A message first sent before 4 Dec 2026 may lack sender.account_masked and receiver.account_masked when it is sent again (a resend is the same message, byte for byte), so read those two fields only when they are present.",
+            "description": "The transfer data, in one of two shapes, so your system must read both. FOUND gives the full shape, with the payer's and receiver's names and the last 4 digits of their accounts as far as the source shows them (a field the source does not show is null). A side that pays or receives with a wallet (that side's kind is WALLET) has no bank and no name, so in the full shape that side's sender.bank or receiver.bank and its name_th / name_en are null, and in the short shape sender_bank is null (the short shape's kind belongs to the payer's side, and the short shape has no name fields at all). Check the kind of the side you are about to read, every time: money that lands in a bank account still has receiver.bank. DUPLICATE gives the full shape from the first lookup if that was within 90 days, otherwise the short one. Other results give the short shape. The field is absent when the slip could not be looked up (INVALID_QR, INVALID_FILE). A message first sent before 4 Dec 2026 may lack sender.account_masked and receiver.account_masked when it is sent again (a resend is the same message, byte for byte), so read those two fields only when they are present.",
             "x-checkslip-th": {
-              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · FOUND ได้แบบเต็ม ซึ่งมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ต้นทางแสดง (ช่องที่ต้นทางไม่แสดงเป็น null) · ฝั่งที่จ่ายหรือรับด้วยวอลเล็ท (kind ของฝั่งนั้นเป็น WALLET) ไม่มีธนาคารและไม่มีชื่อ แบบเต็มจึงได้ sender.bank หรือ receiver.bank กับ name_th / name_en ของฝั่งนั้นเป็น null ส่วนแบบย่อได้ sender_bank เป็น null (kind ของแบบย่อเป็นของฝั่งผู้โอน) และแบบย่อไม่มีช่องชื่ออยู่แล้ว ให้ดู kind ของฝั่งที่จะอ่านก่อนทุกครั้ง เงินที่เข้าบัญชีธนาคารยังได้ receiver.bank ตามเดิม · DUPLICATE ได้แบบเต็มจากการตรวจครั้งแรก ถ้าครั้งแรกยังไม่เกิน 90 วัน ไม่งั้นได้แบบย่อ · ผลอื่นได้แบบย่อ · ไม่มีช่องนี้เมื่ออ่าน QR ไม่ได้หรือไฟล์ใช้ไม่ได้ (INVALID_QR, INVALID_FILE) · ข้อความที่ส่งครั้งแรกก่อน 4 ธ.ค. 2026 เมื่อส่งซ้ำอาจไม่มี sender.account_masked และ receiver.account_masked (ส่งซ้ำ = ข้อความเดิมทุก byte) ให้อ่านสองช่องนี้เมื่อมีมาเท่านั้น"
+              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · FOUND ได้แบบเต็ม ซึ่งมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ต้นทางแสดง (ช่องที่ต้นทางไม่แสดงเป็น null) · ฝั่งที่จ่ายหรือรับด้วยวอลเล็ท (kind ของฝั่งนั้นเป็น WALLET) ไม่มีธนาคารและไม่มีชื่อ แบบเต็มจึงได้ sender.bank หรือ receiver.bank กับ name_th / name_en ของฝั่งนั้นเป็น null ส่วนแบบย่อได้ sender_bank เป็น null (kind ของแบบย่อเป็นของฝั่งผู้โอน) และแบบย่อไม่มีช่องชื่ออยู่แล้ว ให้ดู kind ของฝั่งที่จะอ่านก่อนทุกครั้ง เงินที่เข้าบัญชีธนาคารยังได้ receiver.bank ตามเดิม · DUPLICATE ได้แบบเต็มจากการตรวจครั้งแรก ถ้าครั้งแรกยังไม่เกิน 90 วัน ไม่งั้นได้แบบย่อ · ผลอื่นได้แบบย่อ · ไม่มีช่องนี้เมื่อดึงข้อมูลสลิปไม่ได้ (INVALID_QR, INVALID_FILE) · ข้อความที่ส่งครั้งแรกก่อน 4 ธ.ค. 2026 เมื่อส่งซ้ำอาจไม่มี sender.account_masked และ receiver.account_masked (ส่งซ้ำ = ข้อความเดิมทุก byte) ให้อ่านสองช่องนี้เมื่อมีมาเท่านั้น"
             },
             "oneOf": [
               {
