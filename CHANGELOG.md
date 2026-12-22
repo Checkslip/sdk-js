@@ -5,6 +5,16 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.14.2](https://github.com/Checkslip/sdk-js/compare/v0.14.1...v0.14.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* publish the English README as the npm package page ([2f77b84](https://github.com/Checkslip/sdk-js/commit/2f77b84d0af09f549cb2f19bcb4da0e32c476aec))
+* the document's words for the absent slip field and the wallets list ([a80c68e](https://github.com/Checkslip/sdk-js/commit/a80c68eadd95a14e68bb469ae563d1a172865308))
+* the Thai keyword anchor line on the npm package page ([f726b8e](https://github.com/Checkslip/sdk-js/commit/f726b8e6f6bdb395a906334e03dba07d50b72fda))
+* **verify:** what INVALID_QR means, and when another photo helps ([64ceb8a](https://github.com/Checkslip/sdk-js/commit/64ceb8aa37b2fd2b10cf735a75c7c7b344924270))
+
 ## [0.14.1](https://github.com/Checkslip/sdk-js/compare/v0.14.0...v0.14.1) (2026-12-20)
 
 
