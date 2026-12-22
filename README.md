@@ -1,6 +1,6 @@
 # @checkslip/sdk
 
-[ภาษาไทย](./README.th.md)
+[ภาษาไทย](./README-th.md)
 
 The official JavaScript and TypeScript client for Checkslip's [slip lookup API](https://checkslip.com).
 
