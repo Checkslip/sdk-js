@@ -716,6 +716,7 @@ export interface components {
             client_ip_hmac?: string;
             client_ip_prefix?: string;
             fingerprint?: components["schemas"]["Fingerprint"] | null;
+            /** @description HTTP status of this request. 499 = the connection closed before the response was sent, so you received no response. The request may still have completed, so check the result before sending it again; for a slip lookup, see GET /api/slips. With 499, outcome_code is null and latency_ms is the time until the connection closed. */
             http_status: number;
             latency_ms: number;
             /** @enum {string} */
@@ -825,7 +826,7 @@ export interface components {
         "billing.Problem": {
             action?: string;
             /** @enum {string} */
-            code: "PHONE_NOT_VERIFIED" | "BILLING_INFO_REQUIRED" | "ORDER_NOT_FOUND" | "RECEIPT_NOT_FOUND" | "PACKAGE_NOT_FOUND" | "PACKAGE_NOT_FOR_SALE" | "DISCOUNT_CODE_NOT_USABLE" | "ORDER_PENDING" | "ORDER_ALREADY_PAID" | "ORDER_CANCELLED" | "NO_CREDIT" | "CAMPAIGN_DAILY_LIMIT" | "CREDIT_EXPIRED" | "PAYMENTS_UNAVAILABLE" | "BAD_SIGNATURE" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "NOT_VIA_API_KEY" | "NOT_A_SERVICE" | "STEP_UP_REQUIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_FLIGHT" | "RATE_LIMITED" | "STEP_UP_UNAVAILABLE" | "FORBIDDEN" | "INTERNAL";
+            code: "PHONE_NOT_VERIFIED" | "BILLING_INFO_REQUIRED" | "BUYER_ADDRESS_IN_USE" | "ORDER_NOT_FOUND" | "RECEIPT_NOT_FOUND" | "PACKAGE_NOT_FOUND" | "PACKAGE_NOT_FOR_SALE" | "DISCOUNT_CODE_NOT_USABLE" | "ORDER_PENDING" | "ORDER_ALREADY_PAID" | "ORDER_CANCELLED" | "NO_CREDIT" | "CAMPAIGN_DAILY_LIMIT" | "CREDIT_EXPIRED" | "PAYMENTS_UNAVAILABLE" | "BAD_SIGNATURE" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "NOT_VIA_API_KEY" | "NOT_A_SERVICE" | "STEP_UP_REQUIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_FLIGHT" | "RATE_LIMITED" | "STEP_UP_UNAVAILABLE" | "FORBIDDEN" | "INTERNAL";
             detail?: string;
             errors?: {
                 /**
@@ -1301,6 +1302,8 @@ export interface components {
             validity_days: 365;
         };
         PackageList: {
+            /** @description true: the receipt details must include the buyer's address before a purchase, for individuals and companies alike, because a tax invoice must show it. false: an individual does not need to give an address, but a company still does. */
+            buyer_address_required: boolean;
             checkout_open: boolean;
             items: components["schemas"]["Package"][];
             prices_include_vat: boolean;
@@ -1497,7 +1500,7 @@ export interface components {
              * @description The id of this lookup. Use it with GET /api/slips/{request_id} to read the same result again, and when you contact our team. It identifies one lookup, not a transfer; the value that identifies a transfer is trans_ref.
              */
             request_id: string;
-            /** @description The transfer data, in one of two shapes, so your system must read both. The full shape has the payer's and receiver's names and the last 4 account digits, as far as the bank shows them. The short shape has only the transfer reference and the sending bank or wallet, with no names and no account numbers. Do not write code that can read the names in one shape only. */
+            /** @description The transfer data, in one of two shapes, so your system must read both. The full shape has the payer's and receiver's names and the last 4 account digits, as far as the bank shows them. The short shape has only the transfer reference and the sending bank or wallet, with no names and no account numbers. Do not write code that can read the names in one shape only. In this answer, FOUND gives the full shape; NOT_FOUND and DUPLICATE always give the short shape. If you get DUPLICATE and need the details of the first lookup, there are two ways: call GET /api/slips/{request_id} with duplicate_of.request_id and an API key with slip:read, while the first lookup is still in your history, or send the first request again, with the same body and that request's Idempotency-Key, within 24 hours, which returns the first answer if it was stored. The Idempotency-Key of the request that got DUPLICATE will not work here: it returns the same DUPLICATE. */
             slip: components["schemas"]["Slip"] | components["schemas"]["SlipSummary"];
         };
         SlipCheckedData: {
@@ -2606,6 +2609,16 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    "X-Request-Id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["billing.Problem"];
+                };
+            };
+            409: {
                 headers: {
                     "Cache-Control": "no-store";
                     "X-Request-Id": string;

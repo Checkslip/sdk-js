@@ -122,6 +122,23 @@ describe("client", () => {
     expect(calls[0]!.url.searchParams.get("sig")).toBe("s1g");
   });
 
+  it("reads buyer_address_required when it is absent, false or true", async () => {
+    const body = {
+      items: [],
+      prices_include_vat: true,
+      vat_rate_bp: 700,
+      checkout_open: true,
+      recommended_code: null,
+    };
+    const { checkslip } = client([
+      json(body),
+      json({ ...body, buyer_address_required: false }),
+      json({ ...body, buyer_address_required: true }),
+    ]);
+    const read = async () => Boolean((await checkslip.billing.packages.list()).buyer_address_required);
+    expect([await read(), await read(), await read()]).toEqual([false, false, true]);
+  });
+
   it("routes each resource method to the path in the spec", async () => {
     const routes: Array<[string, string, (c: Checkslip) => Promise<unknown>]> = [
       ["GET", "/api/billing/balance", (c) => c.billing.balance.get()],
