@@ -194,6 +194,11 @@ describe("why the credit balance changed", () => {
     expect(restored).toBe("ACCOUNT_RESTORED");
   });
 
+  it("names EXPIRY_EXTENDED", () => {
+    const extended: CreditReason = "EXPIRY_EXTENDED";
+    expect(extended).toBe("EXPIRY_EXTENDED");
+  });
+
   it("hands the reason back as the API sent it", async () => {
     const entry = {
       id: "0193a1f0-0000-7000-8000-000000000001",

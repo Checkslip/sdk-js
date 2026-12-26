@@ -7938,7 +7938,8 @@
           "DEV_GRANT",
           "CAMPAIGN_GRANT",
           "CAMPAIGN_EXPIRE",
-          "CAMPAIGN_RECLAIM"
+          "CAMPAIGN_RECLAIM",
+          "EXPIRY_EXTENDED"
         ]
       },
       "CustomerFreeReason": {

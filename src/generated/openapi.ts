@@ -970,7 +970,7 @@ export interface components {
             usable_today?: number | null;
         };
         /** @enum {string} */
-        CreditReason: "TESTER_GRANT" | "PURCHASE" | "SLIP_CHARGE" | "SLIP_FREE" | "EXPIRE" | "STAFF_ADJUST" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEV_GRANT" | "CAMPAIGN_GRANT" | "CAMPAIGN_EXPIRE" | "CAMPAIGN_RECLAIM";
+        CreditReason: "TESTER_GRANT" | "PURCHASE" | "SLIP_CHARGE" | "SLIP_FREE" | "EXPIRE" | "STAFF_ADJUST" | "ACCOUNT_DELETED" | "ACCOUNT_RESTORED" | "DEV_GRANT" | "CAMPAIGN_GRANT" | "CAMPAIGN_EXPIRE" | "CAMPAIGN_RECLAIM" | "EXPIRY_EXTENDED";
         /** @enum {string} */
         CustomerFreeReason: "NOT_FOUND" | "DUPLICATE" | "UNAVAILABLE" | "INVALID_QR" | "INVALID_FILE" | "QR_TAMPERED" | "TOO_OLD" | "SYSTEM_ERROR" | "OTHER";
         Delivery: {
