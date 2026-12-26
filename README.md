@@ -56,7 +56,7 @@ if (check.outcome === "FOUND" && "sender" in check.slip) {
 }
 ```
 
-Amounts are in satang (100 satang = 1 baht). `account` is the last 4 digits, as far as the source shows them, and for a wallet those are the last 4 of its phone number. `account_masked` is the same number with digits hidden in their real places, like `12x-x-xx345-6`, so it is not the last 4.
+Amounts are in satang (100 satang = 1 baht). `account` is the last 4 digits, given only when the source shows all 4, so it is often null. For a wallet, it is the last 4 digits of the phone number. `account_masked` is the same number with digits hidden in their real places, like `12x-x-xx345-6`, so it is not the last 4. To compare with an account number you know, use `account_masked`.
 
 ### Look up a slip from an image
 
