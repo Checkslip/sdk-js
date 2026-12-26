@@ -199,7 +199,12 @@ export type LedgerListParams = QueryOf<"listLedger">;
 export type Order = Schemas["Order"];
 /** Filters for `billing.orders.list()`. */
 export type OrderListParams = QueryOf<"listOrders">;
-/** Credit packages on sale. */
+/**
+ * Credit packages on sale.
+ *
+ * An older response may not include `buyer_address_required`. Treat a missing
+ * value as `false`.
+ */
 export type PackageList = Schemas["PackageList"];
 /** One credit package. */
 export type Package = Schemas["Package"];
