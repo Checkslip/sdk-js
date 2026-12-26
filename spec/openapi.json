@@ -1785,6 +1785,31 @@
               }
             }
           },
+          "409": {
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/billing.Problem"
+                }
+              }
+            }
+          },
           "500": {
             "headers": {
               "X-Request-Id": {
@@ -4432,18 +4457,7 @@
                           "name_th": "ธนาคารเกียรตินาคินภัทร",
                           "name_en": "Kiatnakin Phatra Bank"
                         },
-                        "sender_wallet": null,
-                        "receiver_bank": {
-                          "code": "GSB",
-                          "bot_code": "030",
-                          "name_th": "ธนาคารออมสิน",
-                          "name_en": "Government Savings Bank"
-                        },
-                        "transferred_at": "2026-10-29T10:33:30+07:00",
-                        "amount": {
-                          "satang": 5000,
-                          "currency": "THB"
-                        }
+                        "sender_wallet": null
                       },
                       "duplicate_of": {
                         "request_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
@@ -4708,7 +4722,8 @@
                       "title": "ไม่มี QR สลิปที่ดึงข้อมูลได้",
                       "status": 422,
                       "instance": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
-                      "code": "INVALID_QR"
+                      "code": "INVALID_QR",
+                      "detail": "ระบบอ่าน QR ของสลิปจากรูปนี้ไม่ได้ ส่งรูปสลิปที่บันทึกจากแอปที่ใช้โอน หรือรูปถ่ายใกล้ ๆ ที่เห็น QR ครบและชัด"
                     }
                   },
                   "QR_TAMPERED": {
@@ -7003,6 +7018,10 @@
             "maxLength": 200
           },
           "http_status": {
+            "description": "HTTP status of this request. 499 = the connection closed before the response was sent, so you received no response. The request may still have completed, so check the result before sending it again; for a slip lookup, see GET /api/slips. With 499, outcome_code is null and latency_ms is the time until the connection closed.",
+            "x-checkslip-th": {
+              "description": "HTTP status ของคำขอนี้ · 499 = การเชื่อมต่อปิดไปก่อนส่งคำตอบ คุณจึงไม่ได้รับคำตอบ แต่คำขออาจทำเสร็จแล้ว ดูผลก่อนส่งซ้ำ ถ้าเป็นคำขอตรวจสลิป ดูได้ที่ GET /api/slips · เมื่อเป็น 499 outcome_code เป็น null และ latency_ms คือเวลาจนถึงตอนที่การเชื่อมต่อปิด"
+            },
             "type": "integer",
             "minimum": 100,
             "maximum": 599
@@ -7392,6 +7411,7 @@
             "enum": [
               "PHONE_NOT_VERIFIED",
               "BILLING_INFO_REQUIRED",
+              "BUYER_ADDRESS_IN_USE",
               "ORDER_NOT_FOUND",
               "RECEIPT_NOT_FOUND",
               "PACKAGE_NOT_FOUND",
@@ -9192,6 +9212,7 @@
           "items",
           "prices_include_vat",
           "vat_rate_bp",
+          "buyer_address_required",
           "checkout_open",
           "recommended_code"
         ],
@@ -9216,6 +9237,13 @@
               0,
               700
             ]
+          },
+          "buyer_address_required": {
+            "description": "true: the receipt details must include the buyer's address before a purchase, for individuals and companies alike, because a tax invoice must show it. false: an individual does not need to give an address, but a company still does.",
+            "x-checkslip-th": {
+              "description": "true = ต้องกรอกที่อยู่ของผู้ซื้อในข้อมูลออกใบเสร็จก่อนซื้อ ทั้งบุคคลธรรมดาและนิติบุคคล เพราะใบกำกับภาษีต้องมีที่อยู่ · false = บุคคลธรรมดาไม่ต้องกรอกที่อยู่ แต่นิติบุคคลยังต้องกรอก"
+            },
+            "type": "boolean"
           },
           "prices_include_vat": {
             "type": "boolean"
@@ -9901,9 +9929,9 @@
             "format": "date-time"
           },
           "slip": {
-            "description": "The transfer data, in one of two shapes, so your system must read both. The full shape has the payer's and receiver's names and the last 4 account digits, as far as the bank shows them. The short shape has only the transfer reference and the sending bank or wallet, with no names and no account numbers. Do not write code that can read the names in one shape only.",
+            "description": "The transfer data, in one of two shapes, so your system must read both. The full shape has the payer's and receiver's names and the last 4 account digits, as far as the bank shows them. The short shape has only the transfer reference and the sending bank or wallet, with no names and no account numbers. Do not write code that can read the names in one shape only. In this answer, FOUND gives the full shape; NOT_FOUND and DUPLICATE always give the short shape. If you get DUPLICATE and need the details of the first lookup, there are two ways: call GET /api/slips/{request_id} with duplicate_of.request_id and an API key with slip:read, while the first lookup is still in your history, or send the first request again, with the same body and that request's Idempotency-Key, within 24 hours, which returns the first answer if it was stored. The Idempotency-Key of the request that got DUPLICATE will not work here: it returns the same DUPLICATE.",
             "x-checkslip-th": {
-              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · แบบเต็มมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง · แบบย่อมีแค่เลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง ไม่มีชื่อและไม่มีเลขบัญชี · อย่าเขียนโค้ดที่อ่านชื่อได้แบบเดียว"
+              "description": "ข้อมูลรายการโอน มีสองแบบ ระบบของคุณต้องอ่านได้ทั้งสองแบบ · แบบเต็มมีชื่อผู้โอน ชื่อผู้รับ และเลขบัญชี 4 หลักท้าย เท่าที่ธนาคารแสดง · แบบย่อมีแค่เลขอ้างอิงรายการและธนาคารหรือวอลเล็ทต้นทาง ไม่มีชื่อและไม่มีเลขบัญชี · อย่าเขียนโค้ดที่อ่านชื่อได้แบบเดียว · ในคำตอบนี้ FOUND ได้แบบเต็ม ส่วน NOT_FOUND และ DUPLICATE ได้แบบย่อเสมอ · ถ้าได้ DUPLICATE แล้วต้องการรายละเอียดของการตรวจครั้งแรก มีสองทาง: เรียก GET /api/slips/{request_id} ด้วยค่า duplicate_of.request_id โดยใช้ API key ที่มีสิทธิ์ slip:read ขณะที่ครั้งแรกยังอยู่ในประวัติ หรือส่งคำขอของครั้งแรกซ้ำ ด้วยข้อมูลเดิมและ Idempotency-Key ของครั้งแรก ภายใน 24 ชั่วโมง จะได้คำตอบแรกกลับมาถ้าคำตอบนั้นถูกเก็บไว้ · Idempotency-Key ของคำขอที่ได้ DUPLICATE ใช้แทนไม่ได้ เพราะจะได้ DUPLICATE เดิมกลับมา"
             },
             "oneOf": [
               {
