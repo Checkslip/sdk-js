@@ -48,9 +48,9 @@ if (check.outcome === "FOUND" && "sender" in check.slip) {
   const { amount, sender, receiver } = check.slip;
   console.log(amount.satang / 100, "บาท");
   // ชื่อและเลขเป็น null ได้ เมื่อต้นทางไม่แสดง
-  console.log("จาก", sender.name_th ?? "(ไม่มีชื่อ)");
-  console.log("ถึง", receiver.name_th ?? "(ไม่มีชื่อ)");
-  console.log("เลข", receiver.account_masked ?? "(ไม่แสดง)");
+  console.log("จาก", sender.name_th ?? "(ไม่มีชื่อภาษาไทย)");
+  console.log("ถึง", receiver.name_th ?? "(ไม่มีชื่อภาษาไทย)");
+  console.log("เลขผู้รับ", receiver.account_masked ?? "(ไม่แสดง)");
 }
 ```
 

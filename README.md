@@ -50,9 +50,9 @@ if (check.outcome === "FOUND" && "sender" in check.slip) {
   const { amount, sender, receiver } = check.slip;
   console.log(amount.satang / 100, "THB");
   // names and numbers can be null when the source does not show them
-  console.log("from", sender.name_en ?? "(no name)");
-  console.log("to", receiver.name_en ?? "(no name)");
-  console.log("number", receiver.account_masked ?? "(not shown)");
+  console.log("from", sender.name_en ?? "(no English name)");
+  console.log("to", receiver.name_en ?? "(no English name)");
+  console.log("receiver number", receiver.account_masked ?? "(not shown)");
 }
 ```
 
