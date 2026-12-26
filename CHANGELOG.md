@@ -5,6 +5,22 @@ All notable changes to this package are listed here. The format follows
 [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may
 include breaking changes; they are listed under "Changed".
 
+## [0.15.0](https://github.com/Checkslip/sdk-js/compare/v0.14.2...v0.15.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* PackageList.buyer_address_required joined `required`. Reading it is unaffected. Building a PackageList by hand, as a test fixture does, now fails with TS2741 until the new property is supplied.
+
+### Features
+
+* PackageList.buyer_address_required says whether individuals, not only companies, must give an address in the receipt details before a purchase ([20cf7dc](https://github.com/Checkslip/sdk-js/commit/20cf7dc82e5e27191ec95ca6e38f65454eeced2a))
+
+
+### Bug Fixes
+
+* the quick start prints account_masked and handles names and numbers that are null ([5179997](https://github.com/Checkslip/sdk-js/commit/5179997d6d1c6e37f803d265aea2c9e615a1aa95))
+
 ## [0.14.2](https://github.com/Checkslip/sdk-js/compare/v0.14.1...v0.14.2) (2026-12-22)
 
 
